@@ -10,9 +10,11 @@
 
 한국어 사용자에게 맞춘 입문·중급 문장 연습 웹앱입니다. 회원가입이나 API 키 없이 바로 시작합니다.
 
-**[현재 진행 현황·남은 작업·검수 결과](docs/PROJECT-STATUS.md)** — 2026년 12월 20일, v1.25.0 기준입니다.
+**[현재 진행 현황·남은 작업·검수 결과](docs/PROJECT-STATUS.md)** — 2026년 12월 20일, v1.26.0 기준입니다.
 
-## 현재 공개 버전 · v1.25.0
+## 현재 공개 버전 · v1.26.0
+
+- **오답 응용** — 문제를 틀리거나 정답을 공개했다면 한 판을 마치고 **다른 문장으로 연습**을 눌러 보세요. 같은 코스에서 1~3문장을 직접 쓰고 해설에서 지난 문제와 비교할 수 있어요. 나중에 **코스 골라보기**에서도 시작할 수 있습니다. [학습과 보상](docs/play-loop.md) · [배포 기록](https://github.com/sidebatch/french-alone/actions/runs/50611635878)
 
 - **생활 회화 80문제 추가** — **코스 골라보기 → 코스 필터**에서 입문은 **카페·장보기**, 중급은 **교통·병원**을 선택하세요. 포장 주문과 결제, 수량과 가격, 환승과 지연, 예약과 증상 설명을 연습할 수 있습니다. [코스별 예문과 채점 기준](docs/content-curriculum.md) · [배포 기록](https://github.com/sidebatch/french-alone/actions/runs/50610579381)
 
@@ -271,6 +273,7 @@ dist/
   practice-intermediate.js  중급 4단원·12코스·120문제와 해설
   practice-life.js  생활 회화 4코스·80문제와 허용 답안
   practice-reinforcement.js  기존 21코스의 보강 210문제·상황 단서·허용 답안
+  practice-application.js  오답별 응용 문장 선택과 독립 정답 확인
   practice-core.js  정답 판정, 복습 일정과 보상
   practice.js       짧은 한 판·코스·도움·재도전·결과 화면
   practice-goals.js  500문항의 연습 목표 안내
@@ -289,6 +292,7 @@ dist/
 tests/
   core.test.js   학습 로직 검증
   app.test.js    DOM 통합 검증
+  practice-application.test.js  오답 추천·수준 분리·저장 검증
   practice-core.test.js  콘텐츠·복습·채점 검증
   practice-ui.test.js    새 학습 흐름 통합 검증
 docs/content-pilot.md  콘텐츠 설계와 전체 문제 순서
