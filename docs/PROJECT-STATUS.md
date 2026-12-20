@@ -1,14 +1,14 @@
 # French Alone 진행 현황
 
-2026년 12월 20일, **v1.27.1**의 기능·콘텐츠 기준입니다. 최신 기능과 남은 작업을 확인하는 기준 문서입니다.
+2026년 12월 20일, **v1.27.2**의 기능·콘텐츠 기준입니다. 최신 기능과 남은 작업을 확인하는 기준 문서입니다.
 
 | 항목 | 확인 내용 |
 | --- | --- |
 | 공개 앱 | [French Alone](https://sidebatch.github.io/french-alone/) |
-| 앱 버전 | v1.27.1 |
+| 앱 버전 | v1.27.2 |
 | 배포일 | 2026년 12월 20일 |
-| 앱 기준 변경 | [b2fea13](https://github.com/sidebatch/french-alone/commit/b2fea130f7866f8689b19942ab44268b8f0bd33b) |
-| 배포 결과 | [GitHub Pages 배포 성공](https://github.com/sidebatch/french-alone/actions/runs/50620951661) |
+| 앱 기준 변경 | [6cb04dc](https://github.com/sidebatch/french-alone/commit/6cb04dcf1323f33090a18c9a568f915c944ac8f6) |
+| 배포 결과 | [GitHub Pages 배포 성공](https://github.com/sidebatch/french-alone/actions/runs/50621547220) |
 | 저장 방식 | 기기 원본·보관본 + 지정한 파일 하나의 자동 갱신·실행 시 확인. 파일 핸들은 IndexedDB. 계정·기록 서버 없음 |
 | 설치·오프라인 | 홈 화면 설치 지원. 최초 온라인 준비 후 학습·문법·꾸미기·인증 카드 생성 가능 |
 | 음성 | 기기에서 제공하는 프랑스어 음성으로 선택적 듣기 제공 |
@@ -97,6 +97,8 @@
 문법 참고 항목과 연습 코스는 범위가 다릅니다. 추가 문법의 문제 제작, 허용 답안과 한국어 단서 검수는 아래 후속 작업에 포함됩니다. [콘텐츠 구성과 채점 기준](content-curriculum.md)
 
 ## 확인된 검증
+
+v1.27.2에서 [자동 테스트 219개와 구문 검사 39개](https://github.com/sidebatch/french-alone/actions/runs/50621547201)가 통과했습니다. [공개 앱 홈](https://sidebatch.github.io/french-alone/#home)에서 Chromium 모바일 화면 320px와 390px로 시작 전, 이어하기, 목표 달성 후에 ‘자동 저장’ 문구가 사라지고 버튼과 방 사이 간격이 16px로 유지되는 것을 확인했습니다. 오프라인 새로고침과 v1.27.1에서 ‘새로 열기’를 통한 업데이트 후에도 쓰던 답이 유지됐습니다. 로컬에서 저장 오류 안내와 복구 버튼도 확인했습니다. 실제 휴대폰 설치 앱은 확인하지 않았습니다.
 
 v1.27.1에서 [자동 테스트 219개와 구문 검사 39개](https://github.com/sidebatch/french-alone/actions/runs/50620951725)가 통과했습니다. [공개 앱 홈](https://sidebatch.github.io/french-alone/#home)에서 Chromium 모바일 화면 320px와 390px로 3문제를 마치고 인증 카드를 같은 초에 두 번 저장한 뒤, 오프라인에서 다시 열어 한 번 더 저장했습니다. 각 화면에서 서로 다른 이름의 1080×1350 PNG 세 개가 내려받아졌고 연속 저장한 두 파일의 내용이 일치했습니다. 실제 안드로이드의 다운로드 창은 확인하지 않았습니다.
 
