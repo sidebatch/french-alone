@@ -87,7 +87,10 @@ export async function drawRoom(ctx, layout, x, y, width, height) {
     ctx.restore();
   };
   layout.items.forEach((p,i)=>paint(p,roomItem(p.itemId),items[i]));
-  const louSize={w:230,h:230};
+  // Enlarge Lou on the card only when the saved placement has room.
+  const {x:cx,y:cy,scale}=layout.lou;
+  const size=Math.max(230,Math.min(310,16*Math.min(cx,100-cx)/scale,10*Math.min(cy,100-cy)/scale));
+  const louSize={w:size,h:size};
   paint(layout.lou,louSize,sprite,true);
   outfit.forEach(image=>paint(layout.lou,louSize,image));ctx.restore();
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.27.3
+
+- Enlarge the date and room on exported learning cards and remove the two introductory lines.
+
 ## 1.27.2 — 2026-12-20
 
 - Remove the routine autosave label and its empty space below the home start button. Keep draft saving, in-lesson feedback, linked file status and storage warnings.
