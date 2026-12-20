@@ -1,3 +1,4 @@
+import {lifeCourses} from './practice-life.js';
 // Authored follow-up exercises. `focus` links each item to a specific existing
 // lesson/goal; IDs and the original ten-question courses remain unchanged.
 const blank=(focus,ko,cue,answer,full,note,extra={})=>({focus,kind:'input',ko,cue,answer,full,hint:note,note,...extra});
@@ -8,6 +9,7 @@ const write=(focus,ko,full,note,extra={})=>{
 const arrange=(focus,ko,full,note,extra={})=>({...write(focus,ko,full,note,extra),kind:'order',tiles:full.replace(/[.,!?]/g,'').split(' ')});
 
 export const reinforcementSpecs = {
+  ...Object.fromEntries(lifeCourses.map(({meta,extra})=>[meta.id,extra])),
   want: [
     blank(1,'물을 마시고 싶어.','Je ___ boire de l’eau.','veux','Je veux boire de l’eau.','원하는 행동은 veux 뒤에 동사원형으로 붙여요.',{glossary:'boire de l’eau = 물을 마시다'}),
     blank(5,'계속하고 싶지 않아.','Je ne veux ___ continuer.','pas','Je ne veux pas continuer.','부정 표현 ne … pas가 veux를 감싸요.'),

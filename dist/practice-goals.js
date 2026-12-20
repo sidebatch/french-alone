@@ -1,5 +1,6 @@
 // Each group shares a learning objective, including when a card returns as a writing exercise.
 import {reinforcementSpecs} from './practice-reinforcement.js';
+import {lifeCourses} from './practice-life.js';
 const goals = new Map();
 function setGoal(pack, numbers, text) {
   for (const number of numbers) goals.set(pack + '-' + number, text);
@@ -73,6 +74,21 @@ setGoal('necessity', [1,2,4,7,8,9], 'Il faut que 뒤에 접속법을 써서 필�
 setGoal('necessity', [3], '다른 사람에게 바라는 행동을 말할 때 쓰는 접속법을 떠올려 봐요.');
 setGoal('necessity', [5,6,10], 'Je veux que 뒤에 접속법을 써서 상대에게 바라는 것을 말해 봐요.');
 
+const lifeGoals={
+  takeaway:'매장에서 먹을지 포장할지 말해 봐요.',
+  customOrder:'함께 넣거나 빼고 싶은 재료를 말해 봐요.',
+  pouvoir:'pouvoir로 결제 방법을 물어봐요.',
+  quantity:'수량과 품목을 연결해서 주문해 봐요.',
+  stock:'avoir를 써서 원하는 물건이 있는지 물어봐요.',
+  price:'combien과 coûter로 가격을 물어봐요.',
+  schedule:'기차나 버스의 시각과 지연 시간을 말해 봐요.',
+  changeTrain:'환승이나 하차가 필요한 상황을 말해 봐요.',
+  siPresent:'교통 상황에 따른 계획을 si와 단순미래로 말해 봐요.',
+  appointment:'rendez-vous로 예약과 일정 변경을 말해 봐요.',
+  pain:'avoir mal로 아픈 부위를 말해 봐요.',
+  duration:'지금까지 이어지는 증상을 현재형과 depuis로 표현해 봐요.'
+};
+for(const {meta,questions} of lifeCourses)questions.forEach((q,i)=>setGoal(meta.id,[i+1],lifeGoals[q.lessonId]));
 for(const [id,questions] of Object.entries(reinforcementSpecs))questions.forEach((q,i)=>{
   goals.set(id+'-extra-'+(i+1),goals.get(id+'-'+q.focus));
 });

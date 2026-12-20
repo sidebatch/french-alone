@@ -16,7 +16,7 @@ const coreGrammarArticles=[
     S('상태·정체·위치','être 뒤에 형용사, 신분을 나타내는 말, 장소를 붙일 수 있어요. 주어에 따라 동사를 바꿔요.',[['Je suis prêt.','나는 준비됐어.'],['Elle est à la maison.','그녀는 집에 있어.']]),F('etrePresent'),
     S('형용사와 장소는 다르게 다뤄요','형용사는 주어의 성·수에 맞추지만 à la maison 같은 장소 표현은 그대로예요.',[['Ils sont prêts.','그들은 준비됐어.'],['Elles sont à la maison.','그녀들은 집에 있어.']]),
     S('다른 시제에서는','être의 과거분사는 été지만 être 자체의 복합과거에는 avoir를 써요. 반과거는 ét-, 미래는 ser-에서 만들어요.',[['J’ai été malade.','나는 아팠어.'],['J’étais ici.','나는 여기에 있었어.'],['Je serai ici.','나는 여기에 있을 거야.']])]),
-  A('avoir','verbs','avoir · 소유','avoir','가진 것과 나이를 말하고, 복합과거도 만들어요.',['ai','as','a','avons','avez','ont','가지다','있어'],['avoirPresent'],[
+  A('avoir','verbs','avoir · 소유','avoir','가진 것과 나이를 말하고, 복합과거도 만들어요.',['ai','as','a','avons','avez','ont','가지다','있어'],['avoirPresent','stock','pain'],[
     S('가진 것 말하기','avoir 뒤에 가진 물건을 놓아요. “어디에 있다”의 être와 구분해요.',[['J’ai un livre.','나는 책 한 권이 있어.'],['Le livre est ici.','그 책은 여기에 있어.']]),F('avoirPresent'),
     S('나이와 몸 상태','나이·배고픔·목마름에는 프랑스어에서 avoir를 써요.',[['J’ai vingt ans.','나는 스무 살이야.'],['J’ai faim.','나는 배고파.'],['J’ai soif.','나는 목말라.']]),
     S('본동사와 조동사','J’ai un livre에서 ai는 소유를 나타내는 동사예요. J’ai lu에서는 과거분사 lu와 함께 과거를 만드는 조동사예요.',[['J’ai lu ce livre.','나는 이 책을 읽었어.'],['Je n’ai pas de livre.','나는 책이 없어.']])]),
@@ -36,7 +36,7 @@ const coreGrammarArticles=[
     S('활동에는 원형, 대상에는 명사','좋아하는 활동은 동사원형으로, 일반적인 취향의 대상은 보통 정관사와 함께 말해요.',[['J’aime lire.','나는 읽는 걸 좋아해.'],['J’aime le café.','나는 커피를 좋아해.']]),T('aimer 현재형',['주어','형태'],[['j’','aime'],['tu','aimes'],['il / elle','aime'],['nous','aimons'],['vous','aimez'],['ils / elles','aiment']]),
     S('정도와 부정','beaucoup는 많이 좋아한다는 뜻을 더해요. 부정문에서는 Je n’aime pas로 쓰고, 일반적인 취향의 le·la·les는 유지해요.',[['J’aime beaucoup marcher.','나는 걷는 걸 아주 좋아해.'],['Je n’aime pas le café.','나는 커피를 좋아하지 않아.']]),
     S('모음 앞의 줄임','Je aime는 J’aime, ne aime는 n’aime예요. 부정문에서는 n’가 동사 앞에 있으므로 주어는 Je로 써요.',[['J’aime cuisiner.','나는 요리하는 걸 좋아해.'],['Je n’aime pas cuisiner.','나는 요리하는 걸 좋아하지 않아.']])]),
-  A('infinitive','basics','동사원형','L’infinitif','행동의 이름과 주어에 맞춘 동사를 구분해요.',['원형','dormir','attendre','essayer','rester','lire','dessiner','continuer','recommencer'],['dormir','rester','continuer','attendre','essayer','recommencer','lire','dessiner'],[
+  A('infinitive','basics','동사원형','L’infinitif','행동의 이름과 주어에 맞춘 동사를 구분해요.',['원형','dormir','attendre','essayer','rester','lire','dessiner','continuer','recommencer'],['dormir','rester','continuer','attendre','essayer','recommencer','lire','dessiner','changeTrain'],[
     S('행동의 이름','사전에서 찾는 동사의 기본형을 동사원형이라고 해요. 문장에서 실제로 행동하는 주어에 맞춰 바뀐 형태와 달라요.',[['dormir → Je dors.','자다 → 나는 잔다.'],['lire → Je lis.','읽다 → 나는 읽는다.']]),T('원형과 현재형',['동사원형','je의 현재형'],[['dormir','je dors'],['attendre','j’attends'],['lire','je lis'],['rester','je reste'],['essayer','j’essaie / j’essaye'],['dessiner','je dessine']]),
     S('두 동사가 이어질 때','veux·peux·aime 뒤의 행동은 원형으로 남겨요. 앞 동사만 주어에 맞춰 활용해요.',[['Je veux rester ici.','나는 여기 머물고 싶어.'],['Tu peux recommencer.','너는 다시 시작할 수 있어.'],['J’aime dessiner.','나는 그림 그리는 걸 좋아해.']]),
     S('전치사가 필요한 표현','모든 동사가 원형을 바로 받지는 않아요. avoir besoin de처럼 de가 표현에 포함된 경우에는 유지해요.',[['J’ai besoin de dormir.','나 좀 자야 해.'],['Je veux dormir.','나는 자고 싶어.']])]),
@@ -46,7 +46,7 @@ const coreGrammarArticles=[
     S('다른 부정 표현','pas 대신 plus는 “더 이상 ~않다”, jamais는 “한 번도·절대 ~않다”예요. pas encore는 “아직 ~않다”예요. 일상 구어에서는 ne를 빼기도 하지만 기본 구조는 함께 익혀요.',[['Je ne travaille plus ici.','나는 더 이상 여기서 일하지 않아.'],['Je n’ai pas encore mangé.','나는 아직 먹지 않았어.']]),
     S('아무것도·아무도','rien·personne가 같은 부정의 뜻을 맡으면 pas를 더하지 않아요. 복합과거에서 rien은 보통 과거분사 앞, 목적어 personne는 뒤에 놓아요.',[['Je n’ai rien vu.','나는 아무것도 보지 못했어.'],['Je n’ai vu personne.','나는 아무도 보지 못했어.'],['Personne n’est venu.','아무도 오지 않았어.']]),
     S('ne … que는 오직','부정이 아니라 범위를 제한하는 표현이에요. que는 제한할 말 바로 앞에 와요.',[['Je n’ai que deux livres.','나는 책이 두 권밖에 없어.'],['Je ne bois que de l’eau.','나는 물만 마셔.']])]),
-  A('articles','basics','명사와 관사','un · une · le · la','명사의 성·수, 관사와 모음 앞 줄임을 살펴봐요.',['관사','명사','남성','여성','café','thé','sac','gare','musée','hôtel','un','une','les'],['sac','nounArticles','negativeDe','cafe','menuArticles','the','gare','hotel','musee'],[
+  A('articles','basics','명사와 관사','un · une · le · la','명사의 성·수, 관사와 모음 앞 줄임을 살펴봐요.',['관사','명사','남성','여성','café','thé','sac','gare','musée','hôtel','un','une','les'],['sac','nounArticles','negativeDe','cafe','menuArticles','the','gare','hotel','musee','quantity','customOrder'],[
     S('하나를 소개할 때와 정해진 것을 말할 때','처음 소개하는 하나에는 un·une, 이미 정해진 것에는 le·la를 써요. 성은 말하는 사람이 아니라 명사의 성이에요.',[['J’ai un livre. Le livre est ici.','책 한 권이 있어. 그 책은 여기 있어.']]),T('관사의 기본형',['종류','남성 / 여성 / 복수'],[['부정관사','un / une / des'],['정관사','le / la / les'],['모음·무음 h 앞 정관사','l’ / l’ / les'],['부분량','du / de la / de l’']]),T('명사와 함께 익히기',['남성 명사','여성 명사'],[['un sac · 가방','une question · 질문'],['un café · 커피','une salade · 샐러드'],['un thé · 차','une gare · 기차역'],['un musée · 박물관','une maison · 집'],['un hôtel · 호텔','une lettre · 편지']]),
     S('줄임과 부정','le hôtel은 l’hôtel, la aide는 l’aide로 줄어요. 가진 것이 없다고 할 때 un·une·des는 보통 de로 바뀌지만, 정관사나 être 뒤에는 그대로인 경우가 있어요.',[['Je n’ai pas de sac.','나는 가방이 없어.'],['Ce n’est pas un sac.','이건 가방이 아니야.'],['Je n’aime pas le thé.','나는 차를 좋아하지 않아.']]),
     S('수를 말할 때','대부분의 명사는 복수에 s를 붙여요. 단어 끝 모양만으로 성을 단정하지 마세요. musée는 -ée로 끝나지만 남성이에요.',[['un café → deux cafés','커피 한 잔 → 두 잔'],['une question → trois questions','질문 하나 → 세 개']])]),
@@ -58,7 +58,7 @@ const coreGrammarArticles=[
     S('à와 정관사의 만남','à는 위치나 목적지를 나타낼 수 있어요. le와 les를 만나면 합쳐지지만 la와 l’는 그대로예요.'),F('aArticles'),
     S('도시와 장소 부사','도시는 보통 à Paris처럼 써요. ici·là는 이미 장소를 나타내므로 앞에 à를 더하지 않아요.',[['Je suis ici.','나는 여기에 있어.'],['Je vais à Paris.','나는 파리에 가.'],['Je reste à la maison.','나는 집에 머물러.']]),
     S('방향과 목적지','오른쪽은 à droite, 왼쪽은 à gauche, 직진은 tout droit예요. 사람의 집·일터는 chez + 사람으로 표현할 수 있어요.',[['C’est à droite.','오른쪽에 있어요.'],['Je vais chez Marie.','나는 마리네 집에 가.']])]),
-  A('requests','verbs','정중한 요청','Je voudrais…','부탁이나 주문을 부드럽게 말해요.',['voudrais','voudriez','주문','부탁','주세요','정중'],['voudrais'],[
+  A('requests','verbs','정중한 요청','Je voudrais…','부탁이나 주문을 부드럽게 말해요.',['voudrais','voudriez','주문','부탁','주세요','정중'],['voudrais','takeaway','appointment'],[
     S('바람을 부드럽게 표현해요','voudrais는 vouloir의 조건법 현재예요. 현재의 부탁에도 쓸 수 있으며 반드시 과거를 뜻하지 않아요.',[['Je voudrais un thé.','차 한 잔 주세요.'],['Je voudrais partir.','저는 떠나고 싶어요.']]),T('vouloir 조건법 현재',['주어','형태'],[['je / tu','voudrais'],['il / elle','voudrait'],['nous','voudrions'],['vous','voudriez'],['ils / elles','voudraient']]),
     S('메뉴와 수량 붙이기','하나면 명사의 성에 맞춰 un·une, 여러 개면 숫자와 복수 명사를 붙여요.',[['Je voudrais une salade.','샐러드 하나 주세요.'],['Je voudrais deux cafés.','커피 두 잔 주세요.']]),
     S('s’il vous plaît와 s’il te plaît','정중한 상대나 여러 사람에게는 vous, 친한 한 사람에게는 te를 써요.',[['Un café, s’il vous plaît.','커피 한 잔 주세요.'],['Aide-moi, s’il te plaît.','나를 도와줘, 부탁이야.']])]),
@@ -66,11 +66,11 @@ const coreGrammarArticles=[
     S('avoir + besoin + de','avoir를 주어에 맞춰 바꾸고 besoin de는 유지해요. 필요한 물건·상태나 행동을 그 뒤에 붙여요.',[['J’ai besoin de repos.','나는 휴식이 필요해.'],['Nous avons besoin de manger.','우리 뭐 좀 먹어야 해.']]),T('de 뒤에 오는 말',['연결','표현'],[['모음 앞 줄임','besoin d’aide'],['동사원형','besoin de dormir'],['셀 수 있는 하나','besoin d’un stylo'],['정해진 그 책','besoin du livre → de + le livre']]),
     S('필요하지 않다고 말하기','부정문은 Je n’ai pas besoin de예요. pas는 ai 뒤에 놓고 de는 지우지 않아요.',[['Je n’ai pas besoin d’aide.','나는 도움이 필요하지 않아.']]),
     S('바람과 필요','Je veux는 내가 하고 싶은 일을, J’ai besoin de는 내게 필요한 것을 말할 때 써요. 둘 다 행동을 붙일 때는 동사원형을 써요.',[['Je veux dormir.','나는 자고 싶어.'],['J’ai besoin de dormir.','나 좀 자야 해.']])]),
-  A('questions','basics','위치와 질문','Où est… ?','단수·복수 질문과 질문 어순을 살펴봐요.',['où','ou','어디','질문','toilettes','화장실','물음표'],['whereSingular','toilettes'],[
+  A('questions','basics','위치와 질문','Où est… ?','단수·복수 질문과 질문 어순을 살펴봐요.',['où','ou','어디','질문','toilettes','화장실','물음표'],['whereSingular','toilettes','price','schedule'],[
     S('어디인지 묻기','단수 장소는 Où est, 복수 장소는 Où sont로 물어요. toilettes는 화장실이라는 뜻에서 보통 복수로 써요.',[['Où est la gare ?','기차역은 어디에 있나요?'],['Où sont les toilettes ?','화장실은 어디에 있나요?']]),
     S('질문을 만드는 세 가지 방식','일상에서는 평서문 어순과 질문 억양을 쓰고, est-ce que를 앞에 붙이거나 주어·동사를 도치할 수도 있어요.',[['Vous avez un sac ?','봉투 있나요?'],['Est-ce que vous avez un sac ?','봉투가 있나요?'],['Avez-vous un sac ?','봉투가 있나요?']]),
     S('où와 ou','où는 “어디”, ou는 “또는”이에요. 위치가 아니라 장소와 장소 중 하나를 고를 때는 악센트 없는 ou를 써요.',[['Où est le café ?','카페는 어디에 있나요?'],['Un café ou un thé ?','커피인가요, 차인가요?']])]),
-  A('avoir-states','verbs','배고픔·갈증·더위·추위','avoir faim · soif · chaud · froid','내가 느끼는 상태와 바깥 날씨를 구분해요.',['faim','soif','chaud','froid','배고파','목말라','추워','더워'],['faim','soif'],[
+  A('avoir-states','verbs','배고픔·갈증·더위·추위','avoir faim · soif · chaud · froid','내가 느끼는 상태와 바깥 날씨를 구분해요.',['faim','soif','chaud','froid','배고파','목말라','추워','더워'],['faim','soif','duration'],[
     S('몸으로 느끼는 상태','이 표현들은 être가 아니라 avoir를 써요. faim·soif 앞에 관사를 넣지 않아요.'),T('기본 표현',['뜻','표현'],[['배고프다','avoir faim'],['목마르다','avoir soif'],['덥다 · 더위를 느끼다','avoir chaud'],['춥다 · 추위를 느끼다','avoir froid']]),
     S('주어와 시간을 바꾸기','avoir만 주어·시제에 맞춰 바꾸고 뒤의 말은 유지해요.',[['Tu as faim.','너는 배고파.'],['J’avais froid.','나는 추웠어.'],['Je n’ai pas soif.','나는 목마르지 않아.']]),
     S('날씨는 il fait','내가 덥다는 J’ai chaud, 날씨가 덥다는 Il fait chaud예요. 비가 온다는 별도의 동사 pleuvoir를 써요.',[['Il fait froid, mais je n’ai pas froid.','날씨는 춥지만 나는 춥지 않아.'],['Il pleut.','비가 와.']])]),

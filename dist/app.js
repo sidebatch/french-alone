@@ -1,5 +1,6 @@
 import { lessons, phrases, getPhrases } from './data.js';
 import { STORAGE_KEY, freshState, readState, today, makeQuestions, finishLesson, streak, totalXP } from './core.js';
+import { practicePacks, practiceQuestions } from './practice-data.js';
 import { createPractice } from './practice.js';
 import { normalizeAnswer } from './practice-core.js';
 import { playFeedback } from './feedback.js';
@@ -15,7 +16,7 @@ import { createRecordStorage } from './record-storage.js';
 import { createRecordBackup } from './record-backup.js';
 import { browserAutoFile } from './record-autofile.js';
 
-const APP_VERSION = '1.24.0';
+const APP_VERSION = '1.25.0';
 const $ = selector => document.querySelector(selector);
 const icon = (name, cls='') => `<svg aria-hidden="true" class="${cls}"><use href="#i-${name}"/></svg>`;
 const escape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -96,7 +97,7 @@ function renderHome() {
     '<div class="home-play-meta"><span>'+icon('check')+(storage.issue()?'저장 중단':'자동 저장')+'</span><button class="text-link" data-action="practice-light">가볍게 3문제</button></div>'+(basicResume?'<button class="home-basic-resume text-link" data-action="lesson" data-id="'+basicResume.id+'">'+icon('book')+'<span>'+escape(basicResume.subtitle)+' 이어하기</span>'+icon('chevron')+'</button>':'')+'</div>'+roomMarkup+'</div></section>'+
     '<aside class="play-home-side">'+room.renderSummary()+
     '<section class="side-card goal-card home-week"><div class="goal-heading"><h2>이번 주의 발자국</h2><a class="text-link" href="#progress">기록 보기'+icon('chevron')+'</a></div><div class="goal-days">'+weekDates().map((d,i)=>'<div class="day '+(today(d)===today()?'today ':'')+(state.activity[today(d)]?'done':'')+'" aria-label="'+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+(state.activity[today(d)]?'학습 완료':'학습 기록 없음')+'">'+WEEKDAYS[i]+'<span>'+(state.activity[today(d)]?icon('check'):d.getDate())+'</span></div>').join('')+'</div>'+(state.activity[today()]?'<button class="home-record-link" data-action="record-open">'+icon('sparkles')+'오늘 학습 인증</button>':'')+'</section></aside></div>'+
-    '<nav class="home-destinations" aria-label="다른 학습"><a href="#lessons" data-action="open-practice"><span>'+icon('book')+'</span><div><b>코스 골라보기</b><small>21개 코스 · 420문제</small></div>'+icon('chevron')+'</a><a href="#vocabulary" data-action="open-saved"><span>'+icon('cards')+'</span><div><b>나의 단어장</b><small>저장한 표현 '+state.favorites.length+'개</small></div>'+icon('chevron')+'</a><a href="#lessons" data-action="open-basics"><span>'+icon('sun')+'</span><div><b>기초 표현</b><small>짧게 익히는 한마디</small></div>'+icon('chevron')+'</a></nav>';
+    '<nav class="home-destinations" aria-label="다른 학습"><a href="#lessons" data-action="open-practice"><span>'+icon('book')+'</span><div><b>코스 골라보기</b><small>' + practicePacks.length + '개 코스 · ' + practiceQuestions.length + '문제</small></div>'+icon('chevron')+'</a><a href="#vocabulary" data-action="open-saved"><span>'+icon('cards')+'</span><div><b>나의 단어장</b><small>저장한 표현 '+state.favorites.length+'개</small></div>'+icon('chevron')+'</a><a href="#lessons" data-action="open-basics"><span>'+icon('sun')+'</span><div><b>기초 표현</b><small>짧게 익히는 한마디</small></div>'+icon('chevron')+'</a></nav>';
 }
 function renderLessons() {
   const tabs = `<div class="learning-tabs" role="group" aria-label="학습 종류"><button data-action="lesson-view" data-value="practice" aria-pressed="${lessonView==='practice'}">문장 연습 <span>${practice.questionCount()}문제</span></button><button data-action="lesson-view" data-value="basics" aria-pressed="${lessonView==='basics'}">기초 표현 <span>${phrases.length}개</span></button></div>`;

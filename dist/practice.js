@@ -235,7 +235,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
     const completed=packsInLevel.filter(packDone).length;
     const groups=units.filter(unit=>libraryUnit==='all'||libraryUnit===unit.id);
     const statuses=[['all','모두'],['active','진행 중'],['new','시작 전'],['done','완료']];
-    const unitButtons=[['all','전체'],...units.map((unit,i)=>[unit.id,(i+1)+'단계'])];
+    const unitButtons=[['all','전체'],...units.map((unit,i)=>[unit.id,unit.filterLabel||(i+1)+'단계'])];
     const filterButton=(action,selected,[value,label])=>`<button type="button" class="filter-button ${selected===value?'active':''}" data-action="${action}" data-value="${value}" aria-pressed="${selected===value}">${label}</button>`;
     const activeFilters=[libraryUnit==='all'?'':unitButtons.find(([value])=>value===libraryUnit)?.[1],libraryStatus==='all'?'':statuses.find(([value])=>value===libraryStatus)?.[1]].filter(Boolean).join(' · ');
     const filters=compact?'':renderLevelPicker()+`<details class="course-filter-tools reference-group"><summary>코스 필터<small>${activeFilters||'전체 코스'}</small></summary>

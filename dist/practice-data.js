@@ -1,7 +1,8 @@
+import {lifeCourses,lifeUnits} from './practice-life.js';
 import { extraPackSpecs, patternGuides, practiceUnits as beginnerUnits } from './practice-content.js';
 import { intermediatePackSpecs, intermediateUnits } from './practice-intermediate.js';
 import { reinforcementSpecs } from './practice-reinforcement.js';
-export const practiceUnits = [...beginnerUnits.map(unit=>({...unit,level:'beginner'})),...intermediateUnits];
+export const practiceUnits = [...beginnerUnits.map(unit=>({...unit,level:'beginner'})),...intermediateUnits,...lifeUnits];
 // Authored exercises. Existing question IDs are kept for saved progress.
 const makePack = (meta, questions) => {
  const decorate=(q,index,extra=false)=>({
@@ -56,7 +57,8 @@ export const practicePacks = [
     { kind: 'input', transfer: true, ko: '그림 그리는 걸 좋아해.', answer: 'J’aime dessiner.', full: 'J’aime dessiner.', glossary: '새 단어: dessiner = 그림을 그리다', hint: 'J’aime 뒤에 새 행동 dessiner를 붙여 보세요.', note: 'dessiner는 “그림을 그리다”예요. J’aime 뒤에 dessine가 아니라 동사원형 dessiner를 붙여요.' }
   ]),
   ...extraPackSpecs.map(([meta, questions]) => makePack(meta, questions)),
-  ...intermediatePackSpecs.map(([meta, questions]) => makePack(meta, questions))
+  ...intermediatePackSpecs.map(([meta, questions]) => makePack(meta, questions)),
+  ...lifeCourses.map(({meta,questions})=>makePack(meta,questions))
 ];
 export const practiceQuestions = practicePacks.flatMap(pack => [...pack.questions,...pack.reinforcement]);
 export const questionById = id => practiceQuestions.find(q => q.id === id);

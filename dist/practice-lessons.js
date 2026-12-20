@@ -1,8 +1,29 @@
 // Short, authored lessons selected by question ID, never by course-wide fallback.
 import {renderGrammarText} from './grammar-terms.js';
 import {reinforcementSpecs} from './practice-reinforcement.js';
+import {lifeCourses} from './practice-life.js';
 const lesson=(title,rule,forms,example,caution)=>({title,rule,forms,example:{fr:example[0],ko:example[1]},caution});
 export const miniLessons = {
+  takeaway:lesson('포장과 매장 식사','주문한 메뉴 뒤에 à emporter를 붙이면 가져가겠다는 뜻이에요.',
+    [['포장','à emporter'],['매장에서','sur place'],['커피 한 잔 포장','un café à emporter']],['C’est pour ici ou à emporter ?','여기서 드시나요, 포장하시나요?'],'음료를 포장할 때도 emporter를 써요.'),
+  customOrder:lesson('재료를 넣거나 뺄 때','넣을 재료 앞에는 avec, 빼고 싶은 재료 앞에는 sans를 써요.',
+    [['우유를 넣어서','avec du lait'],['우유 없이','sans lait'],['설탕 없이','sans sucre']],['Un thé sans sucre, s’il vous plaît.','설탕 없는 차 한 잔 부탁해요.'],'재료가 없다는 뜻으로 말할 때 sans 뒤에는 보통 관사를 쓰지 않아요.'),
+  quantity:lesson('수량 뒤의 de','무게나 용기를 먼저 말한 뒤 de로 내용물을 연결해요.',
+    [['사과 1킬로','un kilo de pommes'],['물 한 병','une bouteille d’eau'],['우유 2리터','deux litres de lait']],['Je voudrais un kilo de poires.','배 1킬로 주세요.'],'모음 앞에서는 de가 d’로 줄어요. 불특정한 물건의 양을 말할 때 un kilo des pommes라고 쓰지 않아요.'),
+  stock:lesson('원하는 물건이 있나요?','가게에서 판매자에게 Vous avez… ?로 재고를 물어볼 수 있어요.',
+    [['빵','du pain'],['생크림','de la crème'],['사과 여러 개','des pommes']],['Vous avez des poires ?','배 있나요?'],'vous를 쓸 때 avoir의 현재형은 avez예요. 질문 끝을 살짝 올려 보세요.'),
+  price:lesson('가격을 묻는 두 어순','Combien coûte… ?로 시작하거나 물건을 먼저 말하고 끝에 combien을 붙여요.',
+    [['이 책은 얼마예요?','Combien coûte ce livre ?'],['같은 뜻의 구어체','Ce livre coûte combien ?'],['이 책들은 얼마예요?','Combien coûtent ces livres ?']],['Ces pommes coûtent combien ?','이 사과들은 얼마예요?'],'가격을 물을 때 물건이 주어예요. 복수이면 발음이 같아도 coûtent로 적어요.'),
+  schedule:lesson('출발·도착과 지연','시각을 물을 때 à quelle heure를 써요. 지연을 말할 때는 avoir 뒤에 시간을 놓아요.',
+    [['출발하다','partir'],['도착하다','arriver'],['5분 지연되다','avoir cinq minutes de retard']],['À quelle heure arrive le train ?','기차가 몇 시에 도착하나요?'],'시각을 나타내는 à midi와 지연 시간인 dix minutes de retard를 구분해요.'),
+  changeTrain:lesson('타고 내리고 갈아타기','교통수단에 따라 prendre 뒤에는 관사를 넣고 changer de 뒤에는 보통 넣지 않아요.',
+    [['버스를 타다','prendre le bus'],['기차를 갈아타다','changer de train'],['다음 역에서 내리다','descendre à la prochaine station']],['Je dois changer de métro.','지하철을 갈아타야 해요.'],'je dois나 il faut 다음에는 동사를 원형으로 써요.'),
+  appointment:lesson('예약하기와 변경하기','prendre rendez-vous는 예약을 잡는 행동이고 avoir rendez-vous는 약속이 이미 있다는 뜻이에요.',
+    [['예약을 잡다','prendre rendez-vous'],['예약을 변경하다','déplacer un rendez-vous'],['예약을 취소하다','annuler un rendez-vous']],['J’ai rendez-vous à midi.','정오에 예약이 있어요.'],'바꾸거나 취소할 내 예약은 mon rendez-vous라고 해요. 가운데 붙임표를 잊지 마세요.'),
+  pain:lesson('어디가 아픈지 말하기','avoir mal 뒤에 à와 신체 부위를 붙여요. 부위의 성과 수에 맞춰 관사를 골라요.',
+    [['머리','à la tête'],['등','au dos'],['귀 양쪽','aux oreilles'],['한쪽 귀','à l’oreille']],['J’ai mal au bras.','팔이 아파요.'],'일반적으로 소유형용사 대신 정관사를 써요. à와 le는 au, à와 les는 aux로 합쳐요.'),
+  duration:lesson('지금까지 계속되는 상태','지금도 증상이 이어지면 동사를 현재형으로 쓰고 depuis 뒤에 시작 시점이나 기간을 붙여요.',
+    [['어제부터','depuis hier'],['이틀 전부터','depuis deux jours'],['언제부터','depuis quand']],['Je tousse depuis lundi.','월요일부터 기침을 하고 있어요.'],'끝난 기간을 말하는 pendant와 지금까지 이어지는 기간을 나타내는 depuis를 구분해요.'),
   vouloir:lesson('veux는 vouloir가 바뀐 형태예요','“원하다”의 기본형은 vouloir예요. 주어에 맞춰 바꾼 뒤 원하는 행동을 동사원형으로 붙여요.',
     [['je / tu','veux'],['il / elle','veut'],['nous','voulons'],['vous','voulez'],['ils / elles','veulent']],['Tu veux manger.','너는 먹고 싶어.'],'Je veut가 아니라 Je veux예요. 뒤의 manger는 주어에 맞춰 바꾸지 않아요.'),
   dormir:lesson('dormir와 dors는 언제 쓰나요?','dormir는 “자다”라는 기본형이에요. veux 뒤에는 원형을 쓰지만, “나는 잔다”에서는 dors로 바꿔요.',
@@ -252,6 +273,7 @@ for(const id of ['subjVenir','subjEtre','subjFaire','subjPartir','subjAvoir'])mi
 // Ten explicit choices per course: word forms, negation, agreement and transfer
 // questions can share a lesson only when their teaching target actually matches.
 export const courseLessonIds = {
+  ...Object.fromEntries(lifeCourses.map(({meta,questions})=>[meta.id,questions.map(q=>q.lessonId)])),
   want:['vouloir','vouloir','dormir','rester','wantNegative','wantNegative','wantNegative','wantNegative','rester','continuer'],
   can:['pouvoir','pouvoir','attendre','essayer','canNegative','canNegative','canNegative','canNegative','essayer','recommencer'],
   like:['aimer','aimer','lire','beaucoup','likeNegative','likeNegative','likeNegative','likeNegative','aimer','dessiner'],

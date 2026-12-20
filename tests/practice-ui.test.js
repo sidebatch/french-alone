@@ -100,7 +100,7 @@ async function setup(initialPractice,initialDrafts,initialGrammar) {
   return {dom,$,click,type,choose,pick,current,answer,nav,course,errors,saved:()=>JSON.parse(dom.window.localStorage.getItem(PRACTICE_KEY))};
 }
 
-test('all 210 follow-ups can be completed in five-question rounds with matching lessons and grammar',async()=>{
+test('all 250 follow-ups can be completed in five-question rounds with matching lessons and grammar',async()=>{
   const initial=freshPractice();
   for(const pack of practicePacks)recordPractice(initial,pack.questions.map(q=>({id:q.id,correct:true,independent:false})),{packId:pack.id});
   const f=await setup(initial);
@@ -123,8 +123,8 @@ test('all 210 follow-ups can be completed in five-question rounds with matching 
     assert.equal(f.current(),undefined);f.click('[data-action="practice-close"]');
     assert.match(f.$('[data-action="practice-reinforce"][data-id="reinforce-'+pack.id+'"]').textContent,/10 \/ 10/);
   }
-  assert.equal(Object.keys(f.saved().cards).length,420);
-  assert.equal(f.saved().completed.length,21);
+  assert.equal(Object.keys(f.saved().cards).length,500);
+  assert.equal(f.saved().completed.length,25);
   assert.deepEqual(f.errors,[]);
 });
 
@@ -227,7 +227,7 @@ test('level switching keeps both short-round drafts and resumes the chosen level
 test('intermediate courses and review are available without finishing beginner courses',async()=>{
   const initial=freshPractice();initial.level='intermediate';
   for(const id of ['want','past-events'])recordPractice(initial,practicePacks.find(p=>p.id===id).questions.map(q=>({id:q.id,correct:true,independent:false})),{packId:id,date:addDays(today(),-1)});
-  const f=await setup(initial);f.nav('lessons');assert.equal(document.querySelectorAll('.practice-pack').length,12);
+  const f=await setup(initial);f.nav('lessons');assert.equal(document.querySelectorAll('.practice-pack').length,14);
   assert.match(f.$('.practice-due').textContent,/10개/);f.click('[data-action="practice-due"]');assert.equal(f.current().id,'past-events-1');assert.ok(f.$('#practice-input'));
   while(f.current())f.answer();assert.equal(f.saved().runs.at(-1).packId,'review-intermediate');assert.equal(f.saved().runs.at(-1).transfer,false);
 });
@@ -291,7 +291,7 @@ test('sentence answers wrap, preserve accent edits on resume, and submit with En
 test('course filters and compact home keep unfinished courses accessible',async()=>{
   const f=await setup();assert.equal(document.querySelectorAll('.practice-pack').length,0);assert.ok(f.$('[data-action="practice-daily"]'));
   f.dom.window.history.replaceState({},'','#lessons');f.dom.window.dispatchEvent(new f.dom.window.HashChangeEvent('hashchange'));
-  assert.equal(document.querySelectorAll('.practice-pack').length,9);
+  assert.equal(document.querySelectorAll('.practice-pack').length,11);
   f.click('[data-action="practice-unit"][data-value="outside"]');assert.equal(document.querySelectorAll('.practice-pack').length,3);
   f.click('[data-action="practice-status"][data-value="active"]');assert.ok(f.$('.course-empty'));
   f.click('[data-action="practice-filter-reset"]');f.click('.practice-pack[data-id="go"]');
@@ -338,7 +338,7 @@ test('a round handles wrong answers, hints, tile undo, independent transfer, con
   click('[data-action="settings"]');click('[data-action="reset-confirm"]');click('[data-action="reset"]');assert.deepEqual(saved().cards,{});assert.deepEqual(saved().runs,[]);assert.equal(f.errors.length,0);
 });
 
-test('all 210 questions open their targeted mini lesson without changing scores or rewards',async()=>{
+test('all 250 questions open their targeted mini lesson without changing scores or rewards',async()=>{
   const f=await setup();
   for(const pack of practicePacks){
     f.course(pack.id);
@@ -362,8 +362,8 @@ test('all 210 questions open their targeted mini lesson without changing scores 
         assert.equal(f.$('.mini-example [lang="fr"]').textContent,lessonForQuestion(q.id).example.fr);
         assert.equal(f.$('.grammar-guide'),null,'no course-wide fallback');
         const body=f.$('.practice-body'),before=f.dom.window.localStorage.getItem(PRACTICE_KEY),lookup=f.$('[data-action="practice-grammar"]');
-        assert.equal(lookup.dataset.grammarTarget,grammarForQuestion(q.id).id);
-        f.click(lookup);assert.equal(f.$('#grammar-dialog').dataset.grammarArticle,grammarForQuestion(q.id).id);
+        assert.equal(lookup.dataset.grammarTarget,grammarForQuestion(q).id);
+        f.click(lookup);assert.equal(f.$('#grammar-dialog').dataset.grammarArticle,grammarForQuestion(q).id);
         assert.equal(f.$('#study-dialog').open,true);f.click('[data-action="grammar-close"]');
         assert.equal(f.$('.practice-body'),body);assert.equal(f.$('.answer-detail').open,true);
         assert.equal(f.dom.window.localStorage.getItem(PRACTICE_KEY),before,'reading gives no XP or progress');
@@ -371,7 +371,7 @@ test('all 210 questions open their targeted mini lesson without changing scores 
     }
     assert.equal(f.saved().runs.at(-1).independent,6);assert.equal(f.saved().runs.at(-1).transfer,true);f.click('[data-action="practice-close"]');
   }
-  assert.equal(f.saved().runs.length,21);
+  assert.equal(f.saved().runs.length,25);
   const restored=await setup(f.saved());assert.ok(restored.$('.hero [data-action="practice-daily"]'));
   restored.course('want');while(restored.current())restored.answer();
   assert.equal(restored.$('.completion-reward').textContent,'0 XP');

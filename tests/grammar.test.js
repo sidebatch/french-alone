@@ -8,10 +8,10 @@ import {practicePacks} from '../dist/practice-data.js';
 import {GRAMMAR_KEY,createGrammarStore,parseGrammar,searchGrammar} from '../dist/grammar-core.js';
 
 const memory=()=>{const data=new Map();return {getItem:key=>data.get(key)||null,setItem:(key,value)=>data.set(key,value)};};
-test('every mini lesson and all 210 questions have exactly one authored grammar destination',()=>{
+test('every mini lesson and all 250 questions have exactly one authored grammar destination',()=>{
   assert.equal(grammarArticles.length,126);assert.equal(new Set(grammarArticles.map(a=>a.id)).size,126);
   const ids=grammarArticles.flatMap(a=>a.lessonIds);
-  assert.equal(ids.length,114);assert.equal(new Set(ids).size,114);
+  assert.equal(ids.length,124);assert.equal(new Set(ids).size,124);
   assert.deepEqual(Object.keys(miniLessons).sort(),Object.keys(miniLessonArticleIds).sort());
   for(const q of practicePacks.flatMap(pack=>pack.questions))assert.ok(grammarForQuestion(q.id),q.id);
   assert.equal(grammarForQuestion('past-events-3').id,'participles');

@@ -16,11 +16,11 @@ test('accepted word orders retain the time, object, tense and conditional meanin
 const load=state=>readPractice({getItem:()=>JSON.stringify(state)});
 const results=deck=>deck.map(q=>({id:q.id,correct:true,independent:q.kind==='input'}));
 
-test('intermediate content adds four coherent units and 240 questions without replacing beginner IDs',()=>{
-  assert.equal(practiceUnits.filter(u=>u.level==='intermediate').length,4);
-  assert.equal(practicePacks.filter(p=>p.level==='intermediate').length,12);
-  assert.equal(practiceQuestions.filter(q=>q.level==='intermediate').length,240);
-  assert.deepEqual(practicePacks.filter(p=>p.level==='beginner').map(p=>p.id),['want','can','like','be','have','go','order-food','need','where']);
+test('intermediate content adds five coherent units and 280 questions without replacing beginner IDs',()=>{
+  assert.equal(practiceUnits.filter(u=>u.level==='intermediate').length,5);
+  assert.equal(practicePacks.filter(p=>p.level==='intermediate').length,14);
+  assert.equal(practiceQuestions.filter(q=>q.level==='intermediate').length,280);
+  assert.deepEqual(practicePacks.filter(p=>p.level==='beginner').map(p=>p.id),['want','can','like','be','have','go','order-food','need','where','cafe-counter','market']);
   for(const p of practicePacks.filter(p=>p.level==='intermediate')){
     assert.ok(p.guide.rule&&p.guide.caution);assert.equal(p.questions.filter(q=>q.kind==='input').length,6);
     for(const q of p.questions){assert.equal(q.level,'intermediate');assert.ok(q.answer.length<=180);assert.ok(q.note.length<=130);

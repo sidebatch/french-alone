@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.25.0 — 2026-12-20
+
+- Add four everyday French courses with 80 new exercises. Practice café orders and shopping at beginner level, then transport and clinic conversations at intermediate level.
+- Include ten new mini lessons, grammar links, spelling and word-order variants, and named filters for the two units. Retain the 420 original IDs and include new content in home rounds, review and the offline cache.
+
 ## 1.24.0 — 2026-12-20
 
 - End new beginner and intermediate home rounds of three or five with a full French sentence. Retain scheduled review and course IDs, and move isolated vocabulary ahead of a sentence when necessary.

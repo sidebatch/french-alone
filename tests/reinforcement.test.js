@@ -11,8 +11,8 @@ const results=deck=>deck.map(q=>({id:q.id,correct:true,independent:q.kind==='inp
 const reload=state=>readPractice({getItem:()=>JSON.stringify(state)});
 
 test('each original course retains ten stable questions and adds ten explained follow-ups',()=>{
-  assert.equal(practiceQuestions.length,420);
-  assert.equal(new Set(practiceQuestions.map(q=>q.id)).size,420);
+  assert.equal(practiceQuestions.length,500);
+  assert.equal(new Set(practiceQuestions.map(q=>q.id)).size,500);
   for(const pack of practicePacks){
     assert.deepEqual(pack.questions.map(q=>q.id),Array.from({length:10},(_,i)=>pack.id+'-'+(i+1)));
     assert.equal(pack.reinforcement.length,10);
