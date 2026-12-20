@@ -1,14 +1,14 @@
 # French Alone 진행 현황
 
-2026년 11월 23일, **v1.23.0**의 기능·콘텐츠 기준입니다. 최신 기능과 남은 작업을 확인하는 기준 문서입니다.
+2026년 12월 20일, **v1.23.1**의 기능·콘텐츠 기준입니다. 최신 기능과 남은 작업을 확인하는 기준 문서입니다.
 
 | 항목 | 확인 내용 |
 | --- | --- |
 | 공개 앱 | [French Alone](https://sidebatch.github.io/french-alone/) |
-| 앱 버전 | v1.23.0 |
-| 배포일 | 2026년 11월 23일 |
-| 앱 기준 변경 | [8c5396c](https://github.com/sidebatch/french-alone/commit/8c5396ceda588452b46ab8179d4e2ae2bfa881d1) |
-| 배포 결과 | [GitHub Pages 배포 성공](https://github.com/sidebatch/french-alone/actions/runs/45206313117) |
+| 앱 버전 | v1.23.1 |
+| 배포일 | 2026년 12월 20일 |
+| 앱 기준 변경 | [967ee65](https://github.com/sidebatch/french-alone/commit/967ee65a7aa7dc1da5dfddb23df1b88ad9b5b2fa) |
+| 배포 결과 | [GitHub Pages 배포 성공](https://github.com/sidebatch/french-alone/actions/runs/50588154893) |
 | 저장 방식 | 기기 원본·보관본 + 지정한 파일 하나의 자동 갱신·실행 시 확인. 파일 핸들은 IndexedDB. 계정·기록 서버 없음 |
 | 설치·오프라인 | 홈 화면 설치 지원. 최초 온라인 준비 후 학습·문법·꾸미기·인증 카드 생성 가능 |
 | 음성 | 기기에서 제공하는 프랑스어 음성으로 선택적 듣기 제공 |
@@ -94,6 +94,8 @@
 문법 참고 항목과 연습 코스는 범위가 다릅니다. 추가 문법의 문제 제작, 허용 답안과 한국어 단서 검수는 아래 후속 작업에 포함됩니다. [콘텐츠 구성과 채점 기준](content-curriculum.md)
 
 ## 확인된 검증
+
+v1.23.1에서 [자동 테스트 201개와 구문 검사 37개](https://github.com/sidebatch/french-alone/actions/runs/50588154901)가 통과했습니다. 공개 앱의 모바일 화면 두 크기에서 오프라인 재실행, 누락 항목 복원, 기록 충돌과 복원 전 원본 보관을 확인했습니다. [기록 보호와 실기기 확인 범위](local-records-1.23.1.md)
 
 v1.23.0에서 **191개 자동 테스트**, 구문 검사 **37개**를 통과했습니다. Chrome 320×640·360×740·390×844·768×1024·1440×900·844×390에서 가로 넘침과 중첩 스크롤이 없음을 확인했습니다. 보유 필터·착용 바로가기·확대·인사·잔액 부족·소품 구매·벽 변경·배치·저장·오프라인 재실행을 검증했습니다. 실제 Android 앱에서의 확인은 포함하지 않습니다. [상세 검증](room-interface-1.23.md)
 

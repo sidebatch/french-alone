@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.23.1 — 2026-12-20
+
+- Guard local checkpoints and linked files against missing records, reduced learning totals and lost purchases. Recover missing sections from an unchanged backup when surviving records match the last sync.
+- Show differences before restoring and recheck both copies after a restart. Keep the existing keys and file format.
+- Verify 201 tests, 37 syntax checks and offline recovery on the public app. See [record protection](docs/local-records-1.23.1.md) for device limits.
+
 ## 1.23.0 — 2026-11-23
 
 - Redesign the room, wardrobe, shop and interior panels with a shared sticky navigation, stamp balance and save action. Use the full mobile viewport and a side-by-side preview/catalog on wider screens.
