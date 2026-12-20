@@ -1,3 +1,4 @@
+import {applicationQuestions,isApplication,mistakeFocus} from './practice-application.js';
 import { practicePacks, practiceUnits, questionById } from './practice-data.js';
 import { renderMiniLesson } from './practice-lessons.js';
 import { goalForQuestion } from './practice-goals.js';
@@ -15,16 +16,23 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
   const saveError=()=>{if(!saveFailed)onSaveError();saveFailed=true;};
   const save=()=>{try{storage.setItem(PRACTICE_KEY,JSON.stringify(state));}catch{saveError();}};
   const saveDrafts=()=>{try{storage.setItem(PRACTICE_DRAFT_KEY,JSON.stringify({version:1,sessions:drafts}));}catch{saveError();}};
-  const titleFor=id=>({daily:'오늘의 5문제',light:'가볍게 3문제','daily-intermediate':'중급 5문제','light-intermediate':'가볍게 중급 3문제',retry:'다시 도전','retry-intermediate':'중급 다시 도전',review:'기억을 깨우는 복습','review-intermediate':'중급 표현 복습'}[id]||(reinforcementCourse(id)?reinforcementCourse(id).title+' · 더 연습':practicePacks.find(p=>p.id===id)?.title));
+  const titleFor=id=>isApplication(id)?'오답 응용':({daily:'오늘의 5문제',light:'가볍게 3문제','daily-intermediate':'중급 5문제','light-intermediate':'가볍게 중급 3문제',retry:'다시 도전','retry-intermediate':'중급 다시 도전',review:'기억을 깨우는 복습','review-intermediate':'중급 표현 복습'}[id]||(reinforcementCourse(id)?reinforcementCourse(id).title+' · 더 연습':practicePacks.find(p=>p.id===id)?.title));
   const levelPacks=()=>practicePacks.filter(pack=>pack.level===state.level);
   const quickId=mode=>mode+(state.level==='intermediate'?'-intermediate':'');
+  function applicationButton(){
+    const paused=drafts[quickId('apply')];
+    const count=paused?paused.questionIds.length-paused.index:applicationQuestions(state).length;
+    if(!count)return '';
+    return '<button type="button" class="apply-button" data-action="practice-apply">'+icon('sparkles')+
+      '<span>'+(paused?'오답 응용 이어하기':'다른 문장으로 연습')+' · '+count+'문제</span>'+icon('arrow')+'</button>';
+  }
   const levelDue=()=>dueQuestions(state,undefined,state.level);
   const renderLevelPicker=()=>'<div class="practice-level-picker" role="group" aria-label="학습 수준">'+[['beginner','입문','기본 패턴'],['intermediate','중급','과거 · 가정 · 의견']].map(([value,label,detail])=>'<button type="button" data-action="practice-level" data-value="'+value+'" aria-pressed="'+(state.level===value)+'"><b>'+label+'</b><span>'+detail+'</span></button>').join('')+'</div>';
   function stash() {
     if(!session||session.summary)return;
     drafts[session.packId]={packId:session.packId,runId:session.runId,questionIds:session.deck.map(q=>q.id),formats:session.deck.map(q=>q.sentence?'sentence':q.kind),index:session.index,
       results:session.results.map(r=>({...r})),continued:session.continued,updatedAt:Date.now(),
-      current:{draft:session.draft,selected:[...session.selected],tiles:[...session.tiles],choice:session.choice,hints:session.hints,hadError:session.hadError,status:session.status,supported:session.supported,errors:session.errors}};
+      current:{draft:session.draft,focus:session.focus,selected:[...session.selected],tiles:[...session.tiles],choice:session.choice,hints:session.hints,hadError:session.hadError,status:session.status,supported:session.supported,errors:session.errors}};
     saveDrafts();
   }
   const resumeInfo=()=>{
@@ -52,6 +60,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
       if((paused.formats[i]==='input'&&q.kind!=='input')||isRecallRound(id))return asRecall(q);
       return {...q,transfer:q.transfer===true&&!state.cards[qid]};
     });
+    else if(isApplication(id))deck=applicationQuestions(state,roundLevel(id)).map(q=>asSentence(asRecall(q)));
     else if(id==='retry'||id==='retry-intermediate')deck=retryQuestions?.map(q=>q.sentence?asSentence(asRecall(q)):asRecall(q));
     else if(ROUND_SIZES[id])deck=dailyDeck(state,undefined,ROUND_SIZES[id],roundLevel(id));
     else if(reinforcementCourse(id))deck=reinforcementDeck(state,id);
@@ -67,13 +76,16 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
     render();
   }
   function prepare() {
-    Object.assign(session,{draft:'',selected:[],hints:0,hadError:false,status:'idle',message:'',choice:null,accentOpen:false,supported:false,errors:0,explain:false,composing:false,renderKey:null});
+    Object.assign(session,{draft:'',focus:null,selected:[],hints:0,hadError:false,status:'idle',message:'',choice:null,accentOpen:false,supported:false,errors:0,explain:false,composing:false,renderKey:null});
     session.tiles=shuffle(active().tiles||[]);
   }
   const modeLabel=q=>session.supported?'카드로 연습':q.kind==='order'?'단어를 순서대로':q.kind==='choice'?'빈칸에 맞는 말':q.mode==='word'?'단어 쓰기':q.cue?'빈칸 채우기':'문장 쓰기';
   function explanation(q) {
     const articles=grammarsForQuestion(q),links=articles.map(article=>'<button type="button" class="grammar-lookup" data-action="practice-grammar" data-grammar-target="'+article.id+'" aria-haspopup="dialog">'+icon('book')+escape(articles.length===1?'문법 보기':article.title)+icon('chevron')+'</button>').join('');
-    return '<b lang="fr">'+escape(q.full)+'</b><p>'+renderGrammarText(q.note,escape)+'</p><details class="answer-detail"><summary>조금 더 알아보기</summary>'+renderMiniLesson(q.id,escape)+links+'</details>';
+    const link=isApplication(session.packId)&&state.applications.find(item=>item.to===q.id);
+    const source=link&&questionById(link.from);
+    const comparison=source?'<div class="apply-source"><strong>지난 문제</strong> '+escape(source.ko)+'<br><span lang="fr">'+escape(source.full)+'</span></div>':'';
+    return '<b lang="fr">'+escape(q.full)+'</b><p>'+renderGrammarText(q.note,escape)+'</p>'+comparison+'<details class="answer-detail"><summary>조금 더 알아보기</summary>'+renderMiniLesson(q.id,escape)+links+'</details>';
   }
   function tilesHTML() {
     const q=active(),finished=done();
@@ -129,7 +141,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
       const context=q.context?'<p class="practice-context"><span>상황</span> '+escape(q.context)+'</p>':'';
       content.innerHTML=dialogHeader(session.title,1,(session.index+1)+' / '+session.deck.length,!saveFailed)+
         `<div class="dialog-body practice-body game-body" data-practice-question="${q.id}">
-          <div class="exercise-heading"><span class="exercise-mode">${modeLabel(q)}</span><span class="exercise-stage">${q.transfer?'새 문장 도전':q.phase}</span><button class="notes-toggle" data-action="practice-notes" aria-expanded="false" aria-controls="question-notes">${glossary?'연습 목표·단어':'연습 목표'}</button></div>
+          <div class="exercise-heading"><span class="exercise-mode">${modeLabel(q)}</span><span class="exercise-stage">${isApplication(session.packId)?'같은 규칙으로':q.transfer?'새 문장 도전':q.phase}</span><button class="notes-toggle" data-action="practice-notes" aria-expanded="false" aria-controls="question-notes">${glossary?'연습 목표·단어':'연습 목표'}</button></div>
           <div class="practice-question"><div class="question-copy">${context}<h3 class="practice-prompt">${escape(q.ko)}</h3><div id="question-notes">${goal}${glossary}</div>${q.cue?'<p class="practice-cue" lang="fr"></p>':''}</div>
           <div class="answer-zone" id="practice-answer">${interaction}</div><div class="feedback-strip" id="practice-feedback" hidden><p class="feedback-message" id="practice-message" role="status"></p><div id="word-feedback"></div></div></div>
           <section id="practice-explanation" class="explanation-sheet" tabindex="-1" aria-label="문제 해설" hidden></section></div>
@@ -190,6 +202,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
     else if(alternative) {
       session.status='alternative';session.message=alternative;
     } else {
+      if(!session.supported && !session.focus)session.focus=mistakeFocus(q,value);
       session.hadError=true;session.status='wrong';session.errors++;session.hints=Math.max(1,session.hints);
       const feedback=q.kind==='input'&&!session.supported?answerFeedback(q,value):null;
       session.message=feedback?.accentOnly?'철자는 맞아요. 악센트만 확인해요.':feedback?.tokens.some(t=>t.kind==='missing')?'빠진 단어가 있어요.':tileMode()?'단어 순서를 한 번 바꿔봐요.':q.kind==='choice'?q.hint:'표시된 부분을 다시 써볼까요?';
@@ -203,7 +216,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
   function advance() {
     if(!session||session.summary||!done())return;
     const q=active();
-    session.results.push({id:q.id,...(q.sentence?{sentence:true}:{}),correct:session.status==='correct',independent:session.status==='correct'&&q.kind==='input'&&!session.hints&&!session.hadError&&!session.supported,needsReview:session.hadError||session.hints>0||session.status==='revealed'});
+    session.results.push({id:q.id,...(session.hadError?{hadError:true,focus:session.focus}:{}),...(q.sentence?{sentence:true}:{}),correct:session.status==='correct',independent:session.status==='correct'&&q.kind==='input'&&!session.hints&&!session.hadError&&!session.supported,needsReview:session.hadError||session.hints>0||session.status==='revealed'});
     if(session.index<session.deck.length-1){session.index++;prepare();render();}
     else {
       session.summary=recordPractice(state,session.results,{packId:session.packId,continued:session.continued,runId:session.runId});
@@ -213,11 +226,12 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
   function renderResult() {
     const s=session.summary,retry=session.results.filter(r=>r.needsReview||!r.correct).map(r=>questionById(r.id));
     const progress=dailyProgress(state);
-    const growth=s.recovered?'막혔던 '+s.recovered+'개를 혼자 풀었어요.':s.newSentences?'새 문장 '+s.newSentences+'개를 혼자 썼어요.':s.newQuestions?'처음 푼 문제 '+s.newQuestions+'개 완료!':'기억을 한 번 더 단단하게.';
+    const growth=isApplication(session.packId)?'다른 문장으로 혼자 쓴 답 '+s.independent+' / '+s.total+'개':s.recovered?'막혔던 '+s.recovered+'개를 혼자 풀었어요.':s.newSentences?'새 문장 '+s.newSentences+'개를 혼자 썼어요.':s.newQuestions?'처음 푼 문제 '+s.newQuestions+'개 완료!':'기억을 한 번 더 단단하게.';
     const course=practicePacks.find(pack=>pack.id===session.packId)||reinforcementCourse(session.packId);
     const moreId=course?.reinforcement.some(q=>!state.cards[q.id])?'reinforce-'+course.id:null;
     const target=retry.length?'헷갈린 '+retry.length+'문제 다시 도전':moreId?'이 표현 더 연습 · 5문제':'다음 5문제';
-    content.innerHTML=dialogHeader('한 판 완료')+'<div class="dialog-body practice-body practice-completion game-result center"><div class="result-mascot">'+renderMascot('complete')+'</div><p class="completion-eyebrow">'+s.total+'문제 완료</p><h3 class="dialog-title" tabindex="-1">한 판 해냈어요!</h3><p class="result-growth">'+escape(growth)+'</p><div class="result-stats"><div><strong>'+s.correct+' / '+s.total+'</strong><span>완성한 문제</span></div><div><strong class="completion-reward">'+(s.xp?'+'+s.xp:'0')+' XP</strong><span>이번에 쌓은 경험치</span></div></div><div class="result-stamp">'+icon('check')+(progress.questions>=3?'오늘 스탬프 '+stampsForQuestions(progress.questions)+'개':'오늘 '+progress.questions+' / 3문제')+'</div>'+'<p class="next-gift">'+escape(rewardNote())+'</p>'+'<button class="text-link result-record-link" data-action="record-open" data-value="'+s.date+'">오늘 학습 인증 '+icon('sparkles')+'</button>'+(retry.length?'<details class="practice-recap"><summary>다시 볼 표현 '+retry.length+'개</summary>'+retry.map(q=>'<article><b lang="fr">'+escape(q.full)+'</b><p>'+escape(q.ko)+'</p></article>').join('')+'</details>':'')+(saveFailed?'<p class="inline-alert">지금은 이 기기에 기록을 저장하지 못하고 있어요.</p>':'')+'</div><div class="dialog-footer practice-footer game-result-footer"><button class="primary-button" data-action="'+(retry.length?'practice-retry':'practice-more')+'">'+target+icon('arrow')+'</button><button class="text-link" data-action="practice-close">오늘은 여기까지</button></div>';
+    const apply=(retry.length||isApplication(session.packId)||session.packId.startsWith('retry'))?applicationButton():'';
+    content.innerHTML=dialogHeader('한 판 완료')+'<div class="dialog-body practice-body practice-completion game-result center"><div class="result-mascot">'+renderMascot('complete')+'</div><p class="completion-eyebrow">'+s.total+'문제 완료</p><h3 class="dialog-title" tabindex="-1">한 판 해냈어요!</h3><p class="result-growth">'+escape(growth)+'</p>'+apply+'<div class="result-stats"><div><strong>'+s.correct+' / '+s.total+'</strong><span>완성한 문제</span></div><div><strong class="completion-reward">'+(s.xp?'+'+s.xp:'0')+' XP</strong><span>이번에 쌓은 경험치</span></div></div><div class="result-stamp">'+icon('check')+(progress.questions>=3?'오늘 스탬프 '+stampsForQuestions(progress.questions)+'개':'오늘 '+progress.questions+' / 3문제')+'</div>'+'<p class="next-gift">'+escape(rewardNote())+'</p>'+'<button class="text-link result-record-link" data-action="record-open" data-value="'+s.date+'">오늘 학습 인증 '+icon('sparkles')+'</button>'+(retry.length?'<details class="practice-recap"><summary>다시 볼 표현 '+retry.length+'개</summary>'+retry.map(q=>'<article><b lang="fr">'+escape(q.full)+'</b><p>'+escape(q.ko)+'</p></article>').join('')+'</details>':'')+(saveFailed?'<p class="inline-alert">지금은 이 기기에 기록을 저장하지 못하고 있어요.</p>':'')+'</div><div class="dialog-footer practice-footer game-result-footer"><button class="primary-button" data-action="'+(retry.length?'practice-retry':'practice-more')+'">'+target+icon('arrow')+'</button><button class="text-link" data-action="practice-close">오늘은 여기까지</button></div>';
     focusDialog();content.querySelector('.dialog-title')?.focus({preventScroll:true});
     if(!retry.length&&moreId){const button=content.querySelector('[data-action="practice-more"]');button.dataset.action='practice-reinforce';button.dataset.id=moreId;}
   }
@@ -253,7 +267,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
         return '<section class="curriculum-unit"><div class="unit-heading"><span>'+String(units.indexOf(unit)+1).padStart(2,'0')+'</span><div><h3>'+unit.title+'</h3><p>'+unit.description+'</p></div><small>'+unit.packs.filter(id=>state.completed.includes(id)).length+' / '+unit.packs.length+'</small></div><div class="practice-pack-grid">'+packs.map(packCard).join('')+'</div></section>';
       }).join('')||'<div class="empty-state course-empty"><p>이 조건에 맞는 코스가 없어요.</p><button class="secondary-button" data-action="practice-filter-reset">전체 코스 보기</button></div>';
     }
-    return '<section class="practice-library" data-compact="'+compact+'" aria-label="문장 만들기 코스"><div class="section-heading"><div><h2>'+ (state.level==='intermediate'?'중급 문장 연습':'나의 프랑스어 코스') +'</h2></div>'+(compact?'<a class="text-link" href="#lessons" data-action="open-practice">전체 '+packsInLevel.length+'개'+icon('chevron')+'</a>':'<span class="section-count">'+completed+' / '+packsInLevel.length+' 코스 완료</span>')+'</div>'+filters+listing+(levelDue().length?'<button class="practice-due" data-action="practice-due">'+icon('cards')+'다시 꺼내볼 표현 '+levelDue().length+'개<span>복습 시작'+icon('arrow')+'</span></button>':'')+'</section>';
+    return '<section class="practice-library" data-compact="'+compact+'" aria-label="문장 만들기 코스"><div class="section-heading"><div><h2>'+ (state.level==='intermediate'?'중급 문장 연습':'나의 프랑스어 코스') +'</h2></div>'+(compact?'<a class="text-link" href="#lessons" data-action="open-practice">전체 '+packsInLevel.length+'개'+icon('chevron')+'</a>':'<span class="section-count">'+completed+' / '+packsInLevel.length+' 코스 완료</span>')+'</div>'+(compact?'':applicationButton())+filters+listing+(levelDue().length?'<button class="practice-due" data-action="practice-due">'+icon('cards')+'다시 꺼내볼 표현 '+levelDue().length+'개<span>복습 시작'+icon('arrow')+'</span></button>':'')+'</section>';
   }
   function refreshLibrary() {
     const library=document.querySelector('.practice-library');
@@ -289,6 +303,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
     if(action==='practice-reinforce'){start(button.dataset.id,true);return;}
     if(action==='practice-daily'){start(quickId('daily'));return;}
     if(action==='practice-light'){start(quickId('light'));return;}
+    if(action==='practice-apply'){start(quickId('apply'),true);return;}
     if(action==='practice-due'){start(quickId('review'));return;}
     if(action==='practice-close'){closeDialog();return;}
     if(action==='practice-more'){if(session?.summary)start(quickId('daily'),true);return;}

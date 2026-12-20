@@ -100,3 +100,13 @@
 #study-dialog.compact-study .game-body .answer-attempt { margin-top:2px; }
 #study-dialog.compact-study .game-footer { padding:4px 10px calc(4px + env(safe-area-inset-bottom)); }
 #study-dialog.compact-study .game-footer .primary-button { min-height:44px; padding:6px 12px; }
+
+/* Offer the same guided follow-up on the result screen and in the course list. */
+.apply-button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:12px 16px;margin:0 0 14px;border:1px solid #c6dbc3;border-radius:16px;background:#ecf5e7;color:#335b42;font-size:14px;font-weight:750;text-align:left;line-height:1.5}
+.apply-button span{flex:1}
+.apply-button svg{width:18px;height:18px;flex:none}
+.apply-button:hover{background:#dfeeda}
+.game-result .apply-button{flex:none;max-width:400px;margin:14px 0 0}
+.apply-source{border-top:1px solid #e4dfc8;padding-top:12px;margin:12px 0;font-size:13px;line-height:1.65;color:#4a624b;overflow-wrap:anywhere}
+.apply-source strong{margin-right:6px}
+.apply-source [lang="fr"]{font-size:16px}

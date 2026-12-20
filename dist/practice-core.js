@@ -1,3 +1,4 @@
+import {APPLICATION_MODES, isApplication, readApplications, updateApplications} from './practice-application.js';
 import { today } from './core.js';
 import { practicePacks, practiceQuestions, questionById } from './practice-data.js';
 import { alternativeForQuestion } from './practice-goals.js';
@@ -7,10 +8,10 @@ export const PRACTICE_DRAFT_KEY = 'bonjour-practice-drafts-v1';
 export const ROUND_SIZES = {daily:5,light:3,'daily-intermediate':5,'light-intermediate':3};
 export const reinforcementCourse = id => practicePacks.find(pack=>'reinforce-'+pack.id===id);
 export const REINFORCEMENT_MODES = practicePacks.map(pack=>'reinforce-'+pack.id);
-export const QUICK_MODES = [...Object.keys(ROUND_SIZES),'review-intermediate','retry','retry-intermediate',...REINFORCEMENT_MODES];
-export const isRecallRound = id => ['review','review-intermediate','retry','retry-intermediate'].includes(id);
+export const QUICK_MODES = [...Object.keys(ROUND_SIZES),'review-intermediate','retry','retry-intermediate',...APPLICATION_MODES,...REINFORCEMENT_MODES];
+export const isRecallRound = id => isApplication(id)||['review','review-intermediate','retry','retry-intermediate'].includes(id);
 export const roundLevel = id => reinforcementCourse(id)?.level||(id.endsWith('-intermediate')?'intermediate':'beginner');
-export const freshPractice = () => ({ version: 1, level:'beginner', cards: {}, runs: [], completed: [], days: {} });
+export const freshPractice = () => ({ version: 1, level:'beginner', cards: {}, applications: [], runs: [], completed: [], days: {} });
 export function normalizeAnswer(value) {
   return String(value).normalize('NFC').toLocaleLowerCase('fr').replace(/[’‘ʼ`]/g,"'")
     .replace(/[.!?…,;:]/g,'').replace(/\s*'\s*/g,"'").replace(/\s+/g,' ').trim();
@@ -123,6 +124,7 @@ export function readPractice(storage) {
         ...(card.sentence===true && card.independent===true && q.cue ? {sentence:true} : {})
       };
     }
+    state.applications=readApplications(raw.applications,state.cards);
     if(Array.isArray(raw.runs)) state.runs = raw.runs.filter(run => validDate(run?.date) &&
       (run.packId === 'review' || QUICK_MODES.includes(run.packId) || practicePacks.some(p=>p.id===run.packId)) &&
       Number.isInteger(run.total) && run.total > 0 && run.total <= 10 &&
@@ -160,6 +162,10 @@ export function nextPack(state, currentId) {
   return packs.find(pack=>!state.completed.includes(pack.id)) || packs[0];
 }
 
+const validApplication=(packId,ids)=>ids.length<=3 && ids.every(id=>{
+  const q=questionById(id);
+  return q && q.level===roundLevel(packId) && q.mode!=='word';
+});
 export function readPracticeDrafts(storage) {
   const drafts={};
   try {
@@ -169,6 +175,7 @@ export function readPracticeDrafts(storage) {
       const pack=practicePacks.find(p=>p.id===packId),reinforcement=reinforcementCourse(packId);
       const ids=item.questionIds;
       if(!Array.isArray(ids)||!ids.length||ids.length>10||new Set(ids).size!==ids.length||ids.some(id=>!questionById(id)))continue;
+      if(isApplication(packId)&&!validApplication(packId,ids))continue;
       if(pack&&(ids.length!==pack.questions.length||ids.some((id,i)=>id!==pack.questions[i].id)))continue;
       if(reinforcement&&(ids.length!==5||ids.some(id=>!reinforcement.reinforcement.some(q=>q.id===id))))continue;
       if(ROUND_SIZES[packId]&&(ids.length!==ROUND_SIZES[packId]||ids.some(id=>questionById(id).level!==roundLevel(packId))))continue;
@@ -177,8 +184,9 @@ export function readPracticeDrafts(storage) {
       // Older drafts keep their original final choice, tile or cloze exercise.
       const formats=ids.map((id,i)=>{
         const original=questionById(id);
-        if(item.formats?.[i]==='sentence' && i===ids.length-1 && original.mode!=='word' &&
-          (ROUND_SIZES[packId] || packId==='retry' || packId==='retry-intermediate'))return 'sentence';
+        if(isApplication(packId))return 'sentence';
+        if(item.formats?.[i]==='sentence' && original.mode!=='word' &&
+          ((ROUND_SIZES[packId] && i===ids.length-1) || packId==='retry' || packId==='retry-intermediate'))return 'sentence';
         if(isRecallRound(packId) || (QUICK_MODES.includes(packId)&&item.formats?.[i]==='input'))return 'input';
         return original.kind;
       });
@@ -197,9 +205,11 @@ export function readPracticeDrafts(storage) {
       if(status==='correct'&&!isCorrect(q,value||''))status='idle';
       if(status==='alternative'&&!alternativeFeedback(q,value))status='idle';
       drafts[packId]={packId,questionIds:[...ids],formats,index:item.index,...(typeof item.runId==='string'?{runId:item.runId.slice(0,80)}:{}),
-        results:item.results.map((r,i)=>({id:r.id,correct:r.correct,independent:r.independent&&formats[i]==='input',needsReview:r.needsReview===true||!r.correct})),
+        results:item.results.map((r,i)=>({id:r.id,correct:r.correct,independent:r.independent&&['input','sentence'].includes(formats[i]),
+          ...(formats[i]==='sentence'?{sentence:true}:{}),...(r.hadError===true?{hadError:true}:{}),
+          ...(['negative','auxiliary'].includes(r.focus)?{focus:r.focus}:{}),needsReview:r.needsReview===true||!r.correct})),
         continued:item.continued===true,updatedAt:Number.isFinite(item.updatedAt)?item.updatedAt:0,
-        current:{draft,choice,tiles,selected,status,supported,errors:Number.isInteger(current.errors)?Math.max(0,Math.min(20,current.errors)):status==='wrong'?1:0,hints:Math.min(2,Math.max(status==='revealed'?2:supported?1:0,Number.isInteger(current.hints)?current.hints:0)),hadError:current.hadError===true||status==='wrong'||supported}
+        current:{draft,choice,tiles,selected,status,supported,focus:['negative','auxiliary'].includes(current.focus)?current.focus:null,errors:Number.isInteger(current.errors)?Math.max(0,Math.min(20,current.errors)):status==='wrong'?1:0,hints:Math.min(2,Math.max(status==='revealed'?2:supported?1:0,Number.isInteger(current.hints)?current.hints:0)),hadError:current.hadError===true||status==='wrong'||supported}
       };
     }
   } catch { /* An invalid paused session must never block the learning screen. */ }
@@ -211,6 +221,7 @@ export function recordPractice(state, results, {packId, date=today(), continued=
   const reinforcement=reinforcementCourse(packId);
   if(!validDate(date) || !results.length || results.length > 10 || (!special&&results.length!==practicePacks.find(p=>p.id===packId)?.questions.length) || (ROUND_SIZES[packId]&&(results.length!==ROUND_SIZES[packId]||results.some(r=>questionById(r.id)?.level!==roundLevel(packId))))||new Set(results.map(r=>r.id)).size !== results.length ||
     ![...practicePacks.map(p=>p.id),'review',...QUICK_MODES].includes(packId) || results.some(r=>!questionById(r.id) || (!special && questionById(r.id).packId!==packId))) throw Error('Invalid practice results');
+  if(isApplication(packId)&&!validApplication(packId,results.map(r=>r.id)))throw Error('Invalid application results');
   if(reinforcement&&(results.length!==5||results.some(r=>!reinforcement.reinforcement.some(q=>q.id===r.id))))throw Error('Invalid reinforcement results');
   if(runId&&state.runs.some(run=>run.runId===runId))return {...state.runs.find(run=>run.runId===runId),xp:0,newSentences:0,recovered:0,newQuestions:0,duplicate:true};
   const before = new Set(independentSentences(state));
@@ -228,6 +239,7 @@ export function recordPractice(state, results, {packId, date=today(), continued=
     else card.strength=0;
     card.seen++;card.lastSeen=date;card.due=addDays(date,solo?[1,1,3,7,14][card.strength]:1);
   }
+  updateApplications(state,results,packId);
   const summary={date,packId,total:results.length,correct,independent,xp,transfer,continued,...(runId?{runId}: {})};
   state.runs.push(summary);state.runs=state.runs.slice(-200);
   for(const pack of practicePacks)if(!state.completed.includes(pack.id)&&pack.questions.every(q=>state.cards[q.id]))state.completed.push(pack.id);

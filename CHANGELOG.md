@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.26.0 — 2026-12-20
+
+- Offer one to three full sentences after a mistake or revealed answer. Use another example from the same course and prioritize negation or movement verbs with être when the answer gives a clear clue.
+- Keep the original retry and review schedule. Allow offline resume by level, show the previous example in the explanation and keep assisted items available until solved independently.
+
 ## 1.25.0 — 2026-12-20
 
 - Add four everyday French courses with 80 new exercises. Practice café orders and shopping at beginner level, then transport and clinic conversations at intermediate level.

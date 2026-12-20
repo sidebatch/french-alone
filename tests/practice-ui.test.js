@@ -554,3 +554,44 @@ test('sentence hints, assisted words and selections survive closing the final ex
   assert.equal(g.saved().cards['want-3'].independent,false);
   assert.equal(g.saved().cards['want-3'].sentence,undefined);
 });
+
+test('a mistake corrected before a pause offers a different sentence alongside the exact retry',async()=>{
+  const f=await setup();f.click('[data-action="practice-light"]');
+  f.choose('peux');f.choose('veux');f.click('[data-action="practice-next"]');
+  const drafts=JSON.parse(f.dom.window.localStorage.getItem(PRACTICE_DRAFT_KEY));
+  const g=await setup(undefined,drafts);g.click('[data-action="practice-resume"]');
+  g.answer();g.answer();
+  assert.ok(g.$('[data-action="practice-retry"]'));
+  g.click('#study-dialog [data-action="practice-apply"]');
+  const target=g.current();
+  assert.equal(target.packId,'want');assert.notEqual(target.full,'Je veux dormir.');
+  assert.ok(g.$('textarea#practice-input'));assert.equal(g.$('.practice-cue'),null);
+  g.type(target.full);g.click('[data-action="practice-why"]');
+  assert.match(g.$('.apply-source').textContent,/Je veux dormir/);
+  g.click('[data-action="practice-next"]');
+  assert.equal(g.saved().runs.at(-1).packId,'apply');
+  assert.equal(g.saved().runs.at(-1).independent,1);
+  assert.deepEqual(g.saved().applications,[]);
+  assert.equal(g.$('#study-dialog [data-action="practice-apply"]'),null);
+});
+
+test('multi-sentence applications resume via the library with partial text and previously earned credit intact',async()=>{
+  const state=freshPractice();
+  recordPractice(state,['want-5','can-2','like-1'].map(id=>({id,correct:false,independent:false})),{packId:'retry'});
+  const f=await setup(state);f.nav('lessons');
+  f.click('[data-action="practice-level"][data-value="intermediate"]');
+  assert.equal(f.$('[data-action="practice-apply"]'),null);
+  f.click('[data-action="practice-level"][data-value="beginner"]');
+  f.click('[data-action="practice-apply"]');f.answer();
+  const id=f.current().id,input=f.$('textarea#practice-input');
+  input.value='Je';input.dispatchEvent(new f.dom.window.Event('input',{bubbles:true}));
+  const drafts=JSON.parse(f.dom.window.localStorage.getItem(PRACTICE_DRAFT_KEY));
+  const g=await setup(f.saved(),drafts);g.click('[data-action="practice-resume"]');
+  assert.equal(g.current().id,id);assert.equal(g.$('textarea#practice-input').value,'Je');
+  g.answer();g.click('[data-action="practice-hint"]');g.answer();
+  assert.equal(g.saved().runs.at(-1).independent,2);
+  assert.equal(g.saved().applications.length,1);
+  g.click('#study-dialog [data-action="practice-retry"]');assert.ok(g.$('textarea#practice-input'));
+  g.answer();assert.deepEqual(g.saved().applications,[]);
+  assert.equal(g.errors.length,0);
+});
