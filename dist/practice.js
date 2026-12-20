@@ -3,7 +3,7 @@ import { renderMiniLesson } from './practice-lessons.js';
 import { goalForQuestion } from './practice-goals.js';
 import { grammarsForQuestion } from './grammar-data.js';
 import { renderGrammarText } from './grammar-terms.js';
-import { PRACTICE_KEY, PRACTICE_DRAFT_KEY, ROUND_SIZES, isRecallRound, roundLevel, readPracticeDrafts, freshPractice, readPractice, dueQuestions, reviewDeck, dailyDeck, dailyProgress, asRecall, supportTiles, nextPack, independentSentences, normalizeAnswer, isCorrect, alternativeFeedback, recordPractice, answerFeedback, reinforcementCourse, reinforcementDeck } from './practice-core.js';
+import { PRACTICE_KEY, PRACTICE_DRAFT_KEY, ROUND_SIZES, isRecallRound, roundLevel, readPracticeDrafts, freshPractice, readPractice, dueQuestions, reviewDeck, dailyDeck, dailyProgress, asRecall, asSentence, supportTiles, nextPack, independentSentences, normalizeAnswer, isCorrect, alternativeFeedback, recordPractice, answerFeedback, reinforcementCourse, reinforcementDeck } from './practice-core.js';
 import { stampsForQuestions } from './room-core.js';
 import { shuffle } from './core.js';
 import { mascot } from './companion.js';
@@ -22,7 +22,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
   const renderLevelPicker=()=>'<div class="practice-level-picker" role="group" aria-label="학습 수준">'+[['beginner','입문','기본 패턴'],['intermediate','중급','과거 · 가정 · 의견']].map(([value,label,detail])=>'<button type="button" data-action="practice-level" data-value="'+value+'" aria-pressed="'+(state.level===value)+'"><b>'+label+'</b><span>'+detail+'</span></button>').join('')+'</div>';
   function stash() {
     if(!session||session.summary)return;
-    drafts[session.packId]={packId:session.packId,runId:session.runId,questionIds:session.deck.map(q=>q.id),formats:session.deck.map(q=>q.kind),index:session.index,
+    drafts[session.packId]={packId:session.packId,runId:session.runId,questionIds:session.deck.map(q=>q.id),formats:session.deck.map(q=>q.sentence?'sentence':q.kind),index:session.index,
       results:session.results.map(r=>({...r})),continued:session.continued,updatedAt:Date.now(),
       current:{draft:session.draft,selected:[...session.selected],tiles:[...session.tiles],choice:session.choice,hints:session.hints,hadError:session.hadError,status:session.status,supported:session.supported,errors:session.errors}};
     saveDrafts();
@@ -48,10 +48,11 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
     let deck;
     if(paused)deck=paused.questionIds.map((qid,i)=>{
       const q=questionById(qid);
+      if(paused.formats[i]==='sentence')return asSentence({...q,transfer:q.transfer===true&&!state.cards[qid]&&!isRecallRound(id)});
       if((paused.formats[i]==='input'&&q.kind!=='input')||isRecallRound(id))return asRecall(q);
       return {...q,transfer:q.transfer===true&&!state.cards[qid]};
     });
-    else if(id==='retry'||id==='retry-intermediate')deck=retryQuestions?.map(asRecall);
+    else if(id==='retry'||id==='retry-intermediate')deck=retryQuestions?.map(q=>q.sentence?asSentence(asRecall(q)):asRecall(q));
     else if(ROUND_SIZES[id])deck=dailyDeck(state,undefined,ROUND_SIZES[id],roundLevel(id));
     else if(reinforcementCourse(id))deck=reinforcementDeck(state,id);
     else if(id==='review'||id==='review-intermediate')deck=reviewDeck(state,undefined,roundLevel(id)).slice(0,5);
@@ -79,7 +80,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
     return '<div class="tile-answer" aria-label="선택한 단어">'+(session.status==='revealed'?'<span class="revealed-tiles" lang="fr">'+escape(q.answer)+'</span>':session.selected.length?session.selected.map((index,i)=>'<button class="word-tile selected '+(i===session.justPlaced?'just-placed':'')+'" data-action="practice-unpick" data-index="'+i+'" '+(finished?'disabled':'')+' aria-label="'+escape(session.tiles[index])+' 선택 취소">'+escape(session.tiles[index])+'</button>').join(''):'<span class="tile-placeholder">카드를 눌러 완성해요</span>')+'</div><div class="tile-pool" aria-label="문장을 만들 단어">'+session.tiles.map((tile,i)=>'<button class="word-tile" data-action="practice-pick" data-index="'+i+'" '+(finished||session.selected.includes(i)?'disabled':'')+'>'+escape(tile)+'</button>').join('')+'</div><div class="tile-tools"><span>선택한 카드를 누르면 취소돼요</span><button class="text-link" data-action="practice-clear" '+(finished||!session.selected.length?'disabled':'')+'>다시 배열</button></div>'+(session.supported&&!finished?'<button class="text-link type-again" data-action="practice-type">직접 쓸게요</button>':'');
   }
   function inputHTML(q) {
-    const placeholder=q.mode==='word'?'배운 단어':q.cue?'여기에 답을 써요':'프랑스어로 써보세요';
+    const placeholder=q.sentence?'프랑스어로 문장 전체를 써 보세요':q.mode==='word'?'배운 단어':q.cue?'여기에 답을 써요':'프랑스어로 써보세요';
     const letters=['é','è','ê','ë','à','â','ç','î','ï','ô','ù','û','ü','œ','’'];
     const attributes=`id="practice-input" class="practice-input" lang="fr" maxlength="180" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="practice-goal typing-help" placeholder="${placeholder}"`;
     const field=!q.cue&&q.mode!=='word'
@@ -202,7 +203,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
   function advance() {
     if(!session||session.summary||!done())return;
     const q=active();
-    session.results.push({id:q.id,correct:session.status==='correct',independent:session.status==='correct'&&q.kind==='input'&&!session.hints&&!session.hadError&&!session.supported,needsReview:session.hadError||session.hints>0||session.status==='revealed'});
+    session.results.push({id:q.id,...(q.sentence?{sentence:true}:{}),correct:session.status==='correct',independent:session.status==='correct'&&q.kind==='input'&&!session.hints&&!session.hadError&&!session.supported,needsReview:session.hadError||session.hints>0||session.status==='revealed'});
     if(session.index<session.deck.length-1){session.index++;prepare();render();}
     else {
       session.summary=recordPractice(state,session.results,{packId:session.packId,continued:session.continued,runId:session.runId});
@@ -292,7 +293,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
     if(action==='practice-close'){closeDialog();return;}
     if(action==='practice-more'){if(session?.summary)start(quickId('daily'),true);return;}
     if(action==='practice-retry'){
-      if(session?.summary){const retry=session.results.filter(r=>r.needsReview||!r.correct).map(r=>questionById(r.id));if(retry.length)start(quickId('retry'),true,retry);}
+      if(session?.summary){const retry=session.deck.filter((q,i)=>session.results[i].needsReview||!session.results[i].correct);if(retry.length)start(quickId('retry'),true,retry);}
       return;
     }
     if(!session||session.summary)return;

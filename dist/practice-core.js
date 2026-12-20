@@ -24,6 +24,15 @@ export function alternativeFeedback(q, value) {
   return entry.forms.some(form => normalizeAnswer(form) === attempt) ? entry.feedback : '';
 }
 export const asRecall = q => ({...q,kind:'input',phase:'기억 꺼내기',transfer:false,choices:undefined,tiles:undefined});
+// Keep the course ID for scheduling, but grade the entire sentence, including
+// full-length alternatives taught for the same sentence elsewhere in this pack.
+export function asSentence(q) {
+  const accepted=practiceQuestions.filter(item=>item.packId===q.packId && item.full===q.full)
+    .flatMap(item=>item.accepted||[]).filter(form=>/\s/.test(form.trim()));
+  return {...q,kind:'input',sentence:true,phase:'마지막 한 문장',answer:q.full,
+    accepted:[...new Set(accepted)],choices:undefined,tiles:undefined,cue:undefined,
+    hint:q.cue?`이 틀을 참고해 문장 전체를 써 보세요. ${q.cue}`:q.hint};
+}
 export function supportTiles(q) {
   const answer=q.answer.replace(/[.!?]+$/g,'').trim();
   const words=answer.split(/\s+/);
@@ -38,7 +47,18 @@ export function dailyDeck(state, date=today(), size=5, level=state.level||'begin
   const known=pool.filter(q=>state.cards[q.id]&&!selected.some(item=>item.id===q.id))
     .sort((a,b)=>state.cards[a.id].due.localeCompare(state.cards[b.id].due)||state.cards[a.id].strength-state.cards[b.id].strength);
   selected.push(...known.slice(0,size-selected.length));
-  return selected.map(q=>state.cards[q.id]?.credited?asRecall(q):({...q,transfer:q.transfer===true&&!state.cards[q.id]}));
+  // A vocabulary-only item has no sentence to expand. Keep it in the round
+  // unless every slot is vocabulary, then defer just the final word.
+  const last=selected.length-1;
+  if(selected[last]?.mode==='word'){
+    const index=selected.findLastIndex(q=>q.mode!=='word');
+    if(index>=0)selected.push(...selected.splice(index,1));
+    else selected[last]=[...due,...unseen,...known].find(q=>q.mode!=='word');
+  }
+  return selected.map((q,index)=>{
+    const item=state.cards[q.id]?.credited?asRecall(q):{...q,transfer:q.transfer===true&&!state.cards[q.id]};
+    return index===last?asSentence(item):item;
+  });
 }
 export function reinforcementDeck(state, packId, date=today()) {
   const pack=practicePacks.find(pack=>pack.id===packId)||reinforcementCourse(packId);
@@ -99,7 +119,8 @@ export function readPractice(storage) {
         due: card.due, lastSeen: card.lastSeen,
         strength: Number.isInteger(card.strength) ? Math.max(0,Math.min(4,card.strength)) : 0,
         seen: Number.isInteger(card.seen) ? Math.max(1,card.seen) : 1,
-        credited: card.credited === true, independent: card.independent === true
+        credited: card.credited === true, independent: card.independent === true,
+        ...(card.sentence===true && card.independent===true && q.cue ? {sentence:true} : {})
       };
     }
     if(Array.isArray(raw.runs)) state.runs = raw.runs.filter(run => validDate(run?.date) &&
@@ -153,9 +174,16 @@ export function readPracticeDrafts(storage) {
       if(ROUND_SIZES[packId]&&(ids.length!==ROUND_SIZES[packId]||ids.some(id=>questionById(id).level!==roundLevel(packId))))continue;
       if(!Number.isInteger(item.index)||item.index<0||item.index>=ids.length||!Array.isArray(item.results)||item.results.length!==item.index)continue;
       if(item.results.some((r,i)=>r?.id!==ids[i]||typeof r.correct!=='boolean'||typeof r.independent!=='boolean'||r.independent&&!r.correct))continue;
-      const formats=ids.map((id,i)=>isRecallRound(packId)?'input':QUICK_MODES.includes(packId)&&item.formats?.[i]==='input'?'input':questionById(id).kind);
-      const original=questionById(ids[item.index]);
-      const q=formats[item.index]==='input'?{...original,kind:'input',tiles:undefined,choices:undefined}:original;
+      // Older drafts keep their original final choice, tile or cloze exercise.
+      const formats=ids.map((id,i)=>{
+        const original=questionById(id);
+        if(item.formats?.[i]==='sentence' && i===ids.length-1 && original.mode!=='word' &&
+          (ROUND_SIZES[packId] || packId==='retry' || packId==='retry-intermediate'))return 'sentence';
+        if(isRecallRound(packId) || (QUICK_MODES.includes(packId)&&item.formats?.[i]==='input'))return 'input';
+        return original.kind;
+      });
+      const original=questionById(ids[item.index]),format=formats[item.index];
+      const q=format==='sentence'?asSentence(original):format==='input'?asRecall(original):original;
       const current=item.current||{};
       const supported=q.kind==='input'&&current.supported===true;
       const expected=supported?supportTiles(q).tiles:q.tiles||[];
@@ -177,7 +205,7 @@ export function readPracticeDrafts(storage) {
   } catch { /* An invalid paused session must never block the learning screen. */ }
   return drafts;
 }
-export const independentSentences = state => [...new Set(practiceQuestions.filter(q=>!q.cue&&q.mode!=='word'&&state.cards[q.id]?.independent).map(q=>normalizeAnswer(q.full)))];
+export const independentSentences = state => [...new Set(practiceQuestions.filter(q=>q.mode!=='word'&&state.cards[q.id]?.independent&&(!q.cue||state.cards[q.id].sentence)).map(q=>normalizeAnswer(q.full)))];
 export function recordPractice(state, results, {packId, date=today(), continued=false,runId}={}) {
   const special=packId==='review'||QUICK_MODES.includes(packId);
   const reinforcement=reinforcementCourse(packId);
@@ -193,6 +221,7 @@ export function recordPractice(state, results, {packId, date=today(), continued=
     const q=questionById(result.id);
     const card=state.cards[q.id] ||= {strength:0,seen:0,credited:false,independent:false};
     const solo=result.correct===true && result.independent===true && (q.kind==='input' || special);
+    if(solo && result.sentence===true && q.cue && special)card.sentence=true;
     if(solo&&card.seen>0&&card.strength===0)recovered++;
     if(result.correct===true) {correct++;if(!card.credited){xp+=5;card.credited=true;}}
     if(solo){independent++;if(!card.independent){xp+=5;card.independent=true;}card.strength=card.lastSeen===date?Math.max(1,card.strength):Math.min(4,card.strength+1);}

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.24.0 — 2026-12-20
+
+- End new beginner and intermediate home rounds of three or five with a full French sentence. Retain scheduled review and course IDs, and move isolated vocabulary ahead of a sentence when necessary.
+- Keep full sentence variants, hints, assisted tiles, retries and independent sentence credit consistent across reloads. Keep the original exercise format for rounds started before the update.
+
 ## 1.23.1 — 2026-12-20
 
 - Guard local checkpoints and linked files against missing records, reduced learning totals and lost purchases. Recover missing sections from an unchanged backup when surviving records match the last sync.

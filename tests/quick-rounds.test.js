@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { practicePacks, questionById } from '../dist/practice-data.js';
-import { freshPractice, dailyDeck, dailyProgress, recordPractice, readPractice, readPracticeDrafts, supportTiles } from '../dist/practice-core.js';
+import { freshPractice, dailyDeck, dailyProgress, recordPractice, readPractice, readPracticeDrafts, asSentence, isCorrect, independentSentences, supportTiles } from '../dist/practice-core.js';
 
 const date='2026-11-09';
 const results=deck=>deck.map(q=>({id:q.id,correct:true,independent:q.kind==='input'}));
@@ -89,4 +89,40 @@ test('paused quick rounds preserve promoted formats and repeated letters in assi
   assert.equal(draft.current.supported,true);assert.equal(draft.current.hints,1);
   assert.deepEqual(read({...item,questionIds:ids.slice(0,4)}),{});
   assert.deepEqual(supportTiles({answer:'attendre'}).tiles.filter(x=>x==='t'),['t','t']);
+});
+
+test('both levels finish every new short round with a full sentence through course and review cycles',()=>{
+  for(const level of ['beginner','intermediate'])for(const size of [3,5]){
+    const state=freshPractice();state.level=level;
+    const packId=(size===3?'light':'daily')+(level==='intermediate'?'-intermediate':'');
+    const total=practicePacks.filter(p=>p.level===level).length*20;
+    for(let i=0;i<total/size+2;i++){
+      const deck=dailyDeck(state,date,size),last=deck.at(-1);
+      assert.equal(new Set(deck.map(q=>q.id)).size,size);
+      assert.ok(deck.every(q=>q.level===level));assert.equal(last.kind,'input');
+      assert.ok(last.sentence && !last.cue && !last.choices && !last.tiles && last.mode!=='word');
+      assert.equal(last.answer,last.full);assert.ok(isCorrect(last,last.full));
+      const source=questionById(last.id);
+      if(source.cue)assert.equal(isCorrect(last,source.answer),false);
+      recordPractice(state,results(deck),{packId,date});
+    }
+    assert.equal(Object.keys(state.cards).length,total);
+    for(const [id,card] of Object.entries(state.cards))card.due=questionById(id).mode==='word'?'2026-11-01':date;
+    const due=dailyDeck(state,date,size);
+    assert.equal(due.filter(q=>q.mode==='word').length,size-1);
+    assert.ok(due.at(-1).sentence && due.at(-1).full.includes(' '));
+  }
+});
+
+test('sentence variants exclude blank-only answers and preserve existing independent credit after reload',()=>{
+  const q=asSentence(questionById('be-8'));
+  assert.ok(isCorrect(q,'Je suis prête.'));assert.ok(!isCorrect(q,'prête'));
+  assert.ok(isCorrect(asSentence(questionById('order-food-1')),'Je voudrais un café, s’il vous plaît.'));
+  const state=freshPractice();
+  const answer={id:'want-3',correct:true,independent:true};
+  recordPractice(state,[answer],{date,packId:'retry'});
+  assert.deepEqual(independentSentences(reload(state)),[]);
+  const summary=recordPractice(state,[{...answer,sentence:true}],{date,packId:'retry'});
+  assert.equal(summary.newSentences,1);assert.equal(summary.xp,0);
+  assert.deepEqual(independentSentences(reload(state)),['je veux dormir']);
 });
