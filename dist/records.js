@@ -90,8 +90,14 @@ export function createRecords({ getRecords, getRoom = () => null, icon, escape, 
   }
   function download() {
     if (!file) return;
-    const url = window.URL.createObjectURL(file), link = document.createElement('a');
-    link.href = url; link.download = file.name; document.body.append(link); link.click(); link.remove();
+    // Give each tap a new download name, even when saving the same preview.
+    // Keep the original study date and the separate share file unchanged.
+    const time = new Date().toTimeString().slice(0, 8).replaceAll(':', '');
+    const id = window.crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, '0');
+    const name = file.name.replace(/\.png$/, `-${time}-${id}.png`);
+    const url = window.URL.createObjectURL(new window.File([file], name, { type: file.type }));
+    const link = document.createElement('a');
+    link.href = url; link.download = name; document.body.append(link); link.click(); link.remove();
     window.setTimeout(() => window.URL.revokeObjectURL(url), 60000);
     dialog.querySelector('.record-export-status').textContent = '이미지 저장을 요청했어요. 브라우저의 다운로드를 확인해 주세요.';
   }

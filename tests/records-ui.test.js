@@ -109,3 +109,30 @@ test('export errors can be retried and reset returns the calendar to today', asy
   f.ui.reset(); assert.equal(f.ui.isOpen(), false);
   f.dom.window.close();
 });
+
+test('each save gets a distinct PNG name while the same preview and share file stay intact', async () => {
+  const f = setup(), saved = [], shares = [];
+  let next = 0;
+  f.w.crypto.getRandomValues = bytes => { bytes[0] = ++next; return bytes; };
+  f.w.HTMLAnchorElement.prototype.click = function () { saved.push(this.download); };
+  f.w.navigator.canShare = () => true;
+  f.w.navigator.share = async data => shares.push(data.files[0].name);
+  f.click('.records-heading [data-action="record-open"]'); await tick();
+  const preview = f.$('.record-preview img');
+  f.click('[data-action="record-download"]');
+  f.click('[data-action="record-download"]');
+  assert.equal(f.$('.record-preview img'), preview);
+  f.click('[data-action="record-share"]'); await tick();
+  assert.deepEqual(shares, [`french-alone-${f.date}.png`]);
+  f.click('[data-action="record-close"]');
+  f.click('.records-heading [data-action="record-open"]'); await tick();
+  f.click('[data-action="record-download"]');
+  assert.equal(saved.length, 3);
+  assert.equal(new Set(saved).size, 3);
+  saved.forEach((name, index) => {
+    assert.ok(name.startsWith(`french-alone-${f.date}-`));
+    assert.match(name, /-\d{6}-[0-9a-f]{8}\.png$/);
+    assert.ok(name.endsWith(`-0000000${index + 1}.png`));
+  });
+  f.dom.window.close();
+});

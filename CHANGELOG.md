@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.27.1 — 2026-12-20
+
+- Give every certificate image download its own filename using the study date, local save time and a random suffix. Keep the share filename and PNG content unchanged.
+
 ## 1.27.0 — 2026-12-20
 
 - Start a single three-question round from home for both levels and offer three more after completion. Keep existing five-question drafts and count only unanswered prompts when resuming.
