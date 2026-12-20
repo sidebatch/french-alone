@@ -38,7 +38,7 @@ export function createRecords({ getRecords, getRoom = () => null, icon, escape, 
           <p class="record-breakdown">문장 연습 ${amount(record.practiceQuestions)}문제${record.basicQuestions ? ` · 기초 퀴즈 ${amount(record.basicQuestions)}문제` : ''}</p>
           <p class="record-streak">${record.streak}일 연속 학습 · 하루 목표 ${record.stamps}일 달성</p>
           ${record.partial ? '<p class="record-legacy-note">이전 기초 학습은 문제 수가 남아 있지 않아요.</p>' : ''}
-          <button class="primary-button" data-action="record-open" data-value="${selected}">이날의 인증 카드 ${icon('arrow')}</button>` : `<div class="record-empty">${icon('sun')}<h3>${selected === now ? '오늘의 첫 발자국을 남겨요.' : '쉬어 간 하루예요.'}</h3><p>${selected === now ? '한 판을 마치면 여기에 기록돼요.' : '이날은 완료한 학습 기록이 없어요.'}</p>${selected === now ? '<button class="primary-button" data-action="practice-light">가볍게 3문제 ' + icon('arrow') + '</button>' : '<button class="secondary-button" data-action="record-today">오늘로 돌아가기</button>'}</div>`}
+          <button class="primary-button" data-action="record-open" data-value="${selected}">이날의 인증 카드 ${icon('arrow')}</button>` : `<div class="record-empty">${icon('sun')}<h3>${selected === now ? '오늘의 첫 발자국을 남겨요.' : '쉬어 간 하루예요.'}</h3><p>${selected === now ? '한 판을 마치면 여기에 기록돼요.' : '이날은 완료한 학습 기록이 없어요.'}</p>${selected === now ? '<button class="primary-button" data-action="practice-light">3문제 시작 ' + icon('arrow') + '</button>' : '<button class="secondary-button" data-action="record-today">오늘로 돌아가기</button>'}</div>`}
       </div></div>
     </section>`;
   }

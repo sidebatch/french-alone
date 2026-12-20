@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.27.0 — 2026-12-20
+
+- Start a single three-question round from home for both levels and offer three more after completion. Keep existing five-question drafts and count only unanswered prompts when resuming.
+- Separate daily progress from the start button, distinguish grammar hints from the full answer, and put the learning outcome and finish action ahead of rewards. Keep scoring, saved records and course lengths unchanged.
+
 ## 1.26.0 — 2026-12-20
 
 - Offer one to three full sentences after a mistake or revealed answer. Use another example from the same course and prioritize negation or movement verbs with être when the answer gives a clear clue.

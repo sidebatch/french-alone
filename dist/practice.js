@@ -1,6 +1,6 @@
 import {applicationQuestions,isApplication,mistakeFocus} from './practice-application.js';
 import { practicePacks, practiceUnits, questionById } from './practice-data.js';
-import { renderMiniLesson } from './practice-lessons.js';
+import { lessonForQuestion, renderMiniLesson } from './practice-lessons.js';
 import { goalForQuestion } from './practice-goals.js';
 import { grammarsForQuestion } from './grammar-data.js';
 import { renderGrammarText } from './grammar-terms.js';
@@ -16,7 +16,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
   const saveError=()=>{if(!saveFailed)onSaveError();saveFailed=true;};
   const save=()=>{try{storage.setItem(PRACTICE_KEY,JSON.stringify(state));}catch{saveError();}};
   const saveDrafts=()=>{try{storage.setItem(PRACTICE_DRAFT_KEY,JSON.stringify({version:1,sessions:drafts}));}catch{saveError();}};
-  const titleFor=id=>isApplication(id)?'오답 응용':({daily:'오늘의 5문제',light:'가볍게 3문제','daily-intermediate':'중급 5문제','light-intermediate':'가볍게 중급 3문제',retry:'다시 도전','retry-intermediate':'중급 다시 도전',review:'기억을 깨우는 복습','review-intermediate':'중급 표현 복습'}[id]||(reinforcementCourse(id)?reinforcementCourse(id).title+' · 더 연습':practicePacks.find(p=>p.id===id)?.title));
+  const titleFor=id=>isApplication(id)?'오답 응용':({daily:'입문 이어하기',light:'입문 3문제','daily-intermediate':'중급 이어하기','light-intermediate':'중급 3문제',retry:'다시 도전','retry-intermediate':'중급 다시 도전',review:'기억을 깨우는 복습','review-intermediate':'중급 표현 복습'}[id]||(reinforcementCourse(id)?reinforcementCourse(id).title+' · 더 연습':practicePacks.find(p=>p.id===id)?.title));
   const levelPacks=()=>practicePacks.filter(pack=>pack.level===state.level);
   const quickId=mode=>mode+(state.level==='intermediate'?'-intermediate':'');
   function applicationButton(){
@@ -37,7 +37,10 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
   }
   const resumeInfo=()=>{
     const draft=Object.values(drafts).filter(item=>questionById(item.questionIds[0])?.level===state.level).sort((a,b)=>b.updatedAt-a.updatedAt)[0];
-    return draft?{packId:draft.packId,title:titleFor(draft.packId),index:draft.index,total:draft.questionIds.length}:null;
+    if(!draft)return null;
+    const answered=['correct','revealed'].includes(draft.current.status);
+    return {packId:draft.packId,title:titleFor(draft.packId),index:draft.index,total:draft.questionIds.length,
+      remaining:draft.questionIds.length-draft.index-Number(answered)};
   };
   const active=()=>session?.deck[session.index];
   const packDone=pack=>state.completed.includes(pack.id);
@@ -82,6 +85,14 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
   const modeLabel=q=>session.supported?'카드로 연습':q.kind==='order'?'단어를 순서대로':q.kind==='choice'?'빈칸에 맞는 말':q.mode==='word'?'단어 쓰기':q.cue?'빈칸 채우기':'문장 쓰기';
   function explanation(q) {
     const articles=grammarsForQuestion(q),links=articles.map(article=>'<button type="button" class="grammar-lookup" data-action="practice-grammar" data-grammar-target="'+article.id+'" aria-haspopup="dialog">'+icon('book')+escape(articles.length===1?'문법 보기':article.title)+icon('chevron')+'</button>').join('');
+    if(!done()){
+      // A rule can quote the answer itself, particularly on vocabulary cards.
+      const rule=lessonForQuestion(q.id).rule;
+      const quotesAnswer=[q.answer,q.full].some(text=>normalizeAnswer(rule).includes(normalizeAnswer(text)));
+      const clue=quotesAnswer?q.hint:rule;
+      return '<p>'+renderGrammarText(clue,escape)+'</p>'+
+        (links?'<details class="answer-detail"><summary>관련 문법 보기</summary>'+links+'</details>':'');
+    }
     const link=isApplication(session.packId)&&state.applications.find(item=>item.to===q.id);
     const source=link&&questionById(link.from);
     const comparison=source?'<div class="apply-source"><strong>지난 문제</strong> '+escape(source.ko)+'<br><span lang="fr">'+escape(source.full)+'</span></div>':'';
@@ -121,7 +132,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
   function renderFooter() {
     const q=active(),finished=done(),choice=q.kind==='choice'&&!session.supported;
     const why=finished||session.status==='wrong'
-      ? `<button class="why-button" data-action="practice-why" aria-expanded="${Boolean(session.explain)}" aria-controls="practice-explanation">${session.explain?'해설 닫기':'해설 보기'}</button>`:'';
+      ? `<button class="why-button" data-action="practice-why" aria-expanded="${Boolean(session.explain)}" aria-controls="practice-explanation">${finished?(session.explain?'해설 닫기':'해설 보기'):(session.explain?'힌트 닫기':'문법 힌트')}</button>`:'';
     const hint=finished?'':`<button class="text-link footer-hint" data-action="practice-hint">${session.hints?'정답 보기':'힌트'}</button>`;
     let primary='';
     if(finished)primary=`<button class="primary-button" data-action="practice-next">${session.index===session.deck.length-1?'한 판 마치기':'다음'}${icon('arrow')}</button>`;
@@ -135,13 +146,13 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
     const rebuild=session.renderKey!==key;
     const scroll=content.querySelector('.dialog-body')?.scrollTop||0;
     if(rebuild) {
-      const goal='<div class="practice-goal">'+renderMascot('idle')+'<p id="practice-goal"><span class="visually-hidden">루의 연습 목표. </span>'+escape(goalForQuestion(q.id))+'</p></div>';
+      const goal='<div class="practice-goal">'+renderMascot('idle')+'<p id="practice-goal"><strong>이번에 연습할 표현</strong> '+escape(goalForQuestion(q.id))+'</p></div>';
       const interaction=tileMode()?tilesHTML():q.kind==='choice'?choicesHTML(q):inputHTML(q);
       const glossary=q.glossary?'<p class="practice-glossary">'+escape(q.glossary).replace(/^새 단어: /,'')+'</p>':'';
       const context=q.context?'<p class="practice-context"><span>상황</span> '+escape(q.context)+'</p>':'';
       content.innerHTML=dialogHeader(session.title,1,(session.index+1)+' / '+session.deck.length,!saveFailed)+
         `<div class="dialog-body practice-body game-body" data-practice-question="${q.id}">
-          <div class="exercise-heading"><span class="exercise-mode">${modeLabel(q)}</span><span class="exercise-stage">${isApplication(session.packId)?'같은 규칙으로':q.transfer?'새 문장 도전':q.phase}</span><button class="notes-toggle" data-action="practice-notes" aria-expanded="false" aria-controls="question-notes">${glossary?'연습 목표·단어':'연습 목표'}</button></div>
+          <div class="exercise-heading"><span class="exercise-mode">${modeLabel(q)}</span><span class="exercise-stage">${isApplication(session.packId)?'같은 규칙으로':q.transfer?'새 문장 도전':q.phase}</span><button class="notes-toggle" data-action="practice-notes" aria-expanded="false" aria-controls="question-notes">${glossary?'표현·단어':'연습할 표현'}</button></div>
           <div class="practice-question"><div class="question-copy">${context}<h3 class="practice-prompt">${escape(q.ko)}</h3><div id="question-notes">${goal}${glossary}</div>${q.cue?'<p class="practice-cue" lang="fr"></p>':''}</div>
           <div class="answer-zone" id="practice-answer">${interaction}</div><div class="feedback-strip" id="practice-feedback" hidden><p class="feedback-message" id="practice-message" role="status"></p><div id="word-feedback"></div></div></div>
           <section id="practice-explanation" class="explanation-sheet" tabindex="-1" aria-label="문제 해설" hidden></section></div>
@@ -181,7 +192,8 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
       marks.innerHTML='<div class="answer-attempt" aria-label="입력한 답 확인">'+feedback.tokens.map(token=>'<mark class="attempt-word '+(token.kind==='ok'?'ok':token.kind==='missing'?'missing':'needs-work')+'">'+escape(token.text)+'</mark>').join(' ')+'</div>';
     }else marks.innerHTML='';
     const panel=content.querySelector('#practice-explanation');panel.hidden=!session.explain;
-    if(session.explain)panel.innerHTML=explanation(q)+'<button class="sound-button" data-action="practice-sound">'+icon('sound')+'듣기</button>';
+    panel.setAttribute('aria-label',finished?'문제 해설':'문법 힌트');
+    if(session.explain)panel.innerHTML=explanation(q)+(finished?'<button class="sound-button" data-action="practice-sound">'+icon('sound')+'듣기</button>':'');
     else panel.innerHTML='';
     const body=content.querySelector('.dialog-body');if(!rebuild)body.scrollTop=scroll;
     stash();
@@ -229,9 +241,30 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
     const growth=isApplication(session.packId)?'다른 문장으로 혼자 쓴 답 '+s.independent+' / '+s.total+'개':s.recovered?'막혔던 '+s.recovered+'개를 혼자 풀었어요.':s.newSentences?'새 문장 '+s.newSentences+'개를 혼자 썼어요.':s.newQuestions?'처음 푼 문제 '+s.newQuestions+'개 완료!':'기억을 한 번 더 단단하게.';
     const course=practicePacks.find(pack=>pack.id===session.packId)||reinforcementCourse(session.packId);
     const moreId=course?.reinforcement.some(q=>!state.cards[q.id])?'reinforce-'+course.id:null;
-    const target=retry.length?'헷갈린 '+retry.length+'문제 다시 도전':moreId?'이 표현 더 연습 · 5문제':'다음 5문제';
+    const target=retry.length?'헷갈린 '+retry.length+'문제 다시 풀기':moreId?'이 표현 더 연습 · 5문제':drafts[quickId('light')]?'이어서 풀기':'다음 3문제';
     const apply=(retry.length||isApplication(session.packId)||session.packId.startsWith('retry'))?applicationButton():'';
-    content.innerHTML=dialogHeader('한 판 완료')+'<div class="dialog-body practice-body practice-completion game-result center"><div class="result-mascot">'+renderMascot('complete')+'</div><p class="completion-eyebrow">'+s.total+'문제 완료</p><h3 class="dialog-title" tabindex="-1">한 판 해냈어요!</h3><p class="result-growth">'+escape(growth)+'</p>'+apply+'<div class="result-stats"><div><strong>'+s.correct+' / '+s.total+'</strong><span>완성한 문제</span></div><div><strong class="completion-reward">'+(s.xp?'+'+s.xp:'0')+' XP</strong><span>이번에 쌓은 경험치</span></div></div><div class="result-stamp">'+icon('check')+(progress.questions>=3?'오늘 스탬프 '+stampsForQuestions(progress.questions)+'개':'오늘 '+progress.questions+' / 3문제')+'</div>'+'<p class="next-gift">'+escape(rewardNote())+'</p>'+'<button class="text-link result-record-link" data-action="record-open" data-value="'+s.date+'">오늘 학습 인증 '+icon('sparkles')+'</button>'+(retry.length?'<details class="practice-recap"><summary>다시 볼 표현 '+retry.length+'개</summary>'+retry.map(q=>'<article><b lang="fr">'+escape(q.full)+'</b><p>'+escape(q.ko)+'</p></article>').join('')+'</details>':'')+(saveFailed?'<p class="inline-alert">지금은 이 기기에 기록을 저장하지 못하고 있어요.</p>':'')+'</div><div class="dialog-footer practice-footer game-result-footer"><button class="primary-button" data-action="'+(retry.length?'practice-retry':'practice-more')+'">'+target+icon('arrow')+'</button><button class="text-link" data-action="practice-close">오늘은 여기까지</button></div>';
+    const recap=retry.length?'<details class="practice-recap"><summary>다시 볼 표현 '+retry.length+'개</summary>'+
+      retry.map(q=>'<article><b lang="fr">'+escape(q.full)+'</b><p>'+escape(q.ko)+'</p></article>').join('')+'</details>':'';
+    const stamp=progress.questions>=3?'오늘 스탬프 '+stampsForQuestions(progress.questions)+'개':'오늘 목표 '+progress.questions+'/3문제';
+    content.innerHTML=dialogHeader('한 판 완료')+`
+      <div class="dialog-body practice-body practice-completion game-result center">
+        <div class="result-mascot">${renderMascot('complete')}</div>
+        <h3 class="dialog-title result-growth" tabindex="-1">${escape(growth)}</h3>
+        ${saveFailed?'<p class="inline-alert">지금은 이 기기에 기록을 저장하지 못하고 있어요.</p>':''}
+        <div class="result-actions">
+          <button class="primary-button" data-action="practice-close">${icon('check')}오늘은 여기까지</button>
+          <button class="secondary-button" data-action="${retry.length?'practice-retry':'practice-more'}">${target}${icon('arrow')}</button>
+          ${apply}
+        </div>
+        <div class="result-stats">
+          <span>맞힌 문제 <strong>${s.correct} / ${s.total}</strong></span>
+          <span class="completion-reward">${s.xp?'+'+s.xp:'0'} XP</span>
+          <span class="result-stamp">${stamp}</span>
+        </div>
+        <p class="next-gift">${escape(rewardNote())}</p>
+        <button class="text-link result-record-link" data-action="record-open" data-value="${s.date}">오늘 학습 인증 ${icon('sparkles')}</button>
+        ${recap}
+      </div>`;
     focusDialog();content.querySelector('.dialog-title')?.focus({preventScroll:true});
     if(!retry.length&&moreId){const button=content.querySelector('[data-action="practice-more"]');button.dataset.action='practice-reinforce';button.dataset.id=moreId;}
   }
@@ -301,12 +334,11 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
     if(action==='practice-resume'){const paused=resumeInfo();if(paused)start(paused.packId);return;}
     if(action==='practice-start'){start(button.dataset.id||nextPack(state).id);return;}
     if(action==='practice-reinforce'){start(button.dataset.id,true);return;}
-    if(action==='practice-daily'){start(quickId('daily'));return;}
     if(action==='practice-light'){start(quickId('light'));return;}
     if(action==='practice-apply'){start(quickId('apply'),true);return;}
     if(action==='practice-due'){start(quickId('review'));return;}
     if(action==='practice-close'){closeDialog();return;}
-    if(action==='practice-more'){if(session?.summary)start(quickId('daily'),true);return;}
+    if(action==='practice-more'){if(session?.summary)start(quickId('light'),true);return;}
     if(action==='practice-retry'){
       if(session?.summary){const retry=session.deck.filter((q,i)=>session.results[i].needsReview||!session.results[i].correct);if(retry.length)start(quickId('retry'),true,retry);}
       return;
@@ -327,7 +359,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
       }
       case 'practice-hint':
         if(!finished){
-          if(session.hints){session.hints=2;session.status='revealed';}
+          if(session.hints){session.explain=false;session.hints=2;session.status='revealed';}
           else {session.hints=1;session.message=active().hint;if(session.status==='alternative')session.status='idle';}
           render({tilesChanged:true,checked:done(),focusAction:done()?null:'practice-hint'});
           if(!done())showPracticeAnswer(content.querySelector('.game-body'));

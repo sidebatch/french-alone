@@ -114,7 +114,7 @@ export const intermediatePackSpecs = [
     '뒤에 동사원형이 있으면 그 대명사가 어느 동사의 목적어인지 확인해요. Je veux le lire에서는 lire 앞이에요.'),[
     choose('이 책을 읽고 있어. “그것을”로 바꿔요.','Je ___ lis.','le','Je le lis.',['le','lui','y'],'남성 단수 le livre를 le로 받아요.','le는 lire의 직접목적어예요. lis 앞에 놓아 “그것을 읽는다”가 돼요.'),
     blank('그 편지를 읽고 있어. “그것을”로 바꿔요.','Je ___ lis.','la','Je la lis.','여성 단수 la lettre를 la로 받아요.','la lettre는 여성 명사예요. 대명사 la를 동사 앞에 써요.',{glossary:'lettre = 편지 (여성 명사)'}),
-    write('여러 권의 책을 가리키는 직접목적어 대명사를 써요.','les','복수 명사는 les로 받아요.','직접목적어가 복수이면 성에 관계없이 les를 사용할 수 있어요.',{mode:'word'}),
+    write('여러 권의 책을 가리키는 직접목적어 대명사를 써요.','les','성에 관계없이 l로 시작하는 세 글자예요.','직접목적어가 복수이면 성에 관계없이 les를 사용할 수 있어요.',{mode:'word'}),
     arrange('그 책들을 읽어. (대명사로)','Je les lis.',['Je','les','lis'],'주어 뒤, 동사 앞에 les를 놓아요.','les는 여러 책을 받아요. lis는 주어 je에 맞춘 동사예요.'),
     choose('이 책을 읽고 싶어. “그것을”로 바꿔요.','Je veux ___ lire.','le','Je veux le lire.',['le','lui','en'],'그 책은 lire의 목적어예요.','le를 lire 바로 앞에 놓아요. Je le veux lire라고 하지 않아요.'),
     blank('그 편지를 읽고 싶어. (대명사로)','Je veux ___ lire.','la','Je veux la lire.','편지 la lettre를 la로 받아요.','la는 lire의 목적어이므로 veux 뒤, lire 앞에 놓아요.'),
@@ -128,7 +128,7 @@ export const intermediatePackSpecs = [
     'J’en ai deux처럼 구체적인 수량은 남겨요. 부정문에서는 Je n’en ai pas가 돼요.'),[
     choose('나는 파리에 가. “그곳에”로 바꿔요.','J’___ vais.','y','J’y vais.',['y','en','le'],'목적지 à Paris를 y로 받아요.','y를 활용된 동사 vais 앞에 놓아요. Je는 y 앞에서 J’로 줄어요.'),
     blank('나는 집에 있어. “그곳에”로 바꿔요.','J’___ suis.','y','J’y suis.','장소 à la maison을 y로 받아요.','J’y suis는 “나는 그곳에 있다”예요. y는 장소를 대신해요.'),
-    write('“사과 세 개가 있어”에서 사과를 대신할 대명사를 써요.','en','수량과 함께 명사를 받는 en이에요.','J’en ai trois처럼 en으로 명사를 받고 trois라는 개수는 남겨요.',{mode:'word'}),
+    write('“사과 세 개가 있어”에서 사과를 대신할 대명사를 써요.','en','수량은 남기고 명사를 대신하는 두 글자예요.','J’en ai trois처럼 en으로 명사를 받고 trois라는 개수는 남겨요.',{mode:'word'}),
     arrange('나는 그곳에 가고 싶어.','Je veux y aller.',['Je','veux','y','aller'],'y는 aller가 나타내는 목적지예요.','동사원형 aller의 장소를 받으므로 y를 aller 바로 앞에 놓아요.'),
     choose('나는 사과가 두 개 있어. (대명사로)','J’___ ai deux.','en','J’en ai deux.',['en','y','les'],'사과라는 명사는 en으로 받고 deux는 남겨요.','en은 수량을 가진 명사를 대신해요. “두 개”라는 정보는 deux로 유지해요.'),
     blank('나는 사과가 세 개 있어. (대명사로)','J’en ai ___.','trois','J’en ai trois.','세 개라는 수량은 trois예요.','en을 써도 숫자는 없어지지 않아요. ai 뒤에 trois를 놓아요.'),
@@ -156,7 +156,7 @@ export const intermediatePackSpecs = [
     'meilleur는 명사의 성·수에 맞춰 meilleure, meilleurs, meilleures로 바뀌어요. 부사 mieux는 그렇게 바뀌지 않아요.'),[
     choose('이 가방은 저 가방보다 더 커.','Ce sac est ___ grand que celui-là.','plus','Ce sac est plus grand que celui-là.',['plus','aussi','moins'],'“더 ~한”은 plus + 형용사 + que예요.','plus grand que는 “~보다 더 큰”이에요. celui-là는 저 가방을 받아요.'),
     blank('이 가방은 저 가방보다 덜 비싸.','Ce sac est ___ cher que celui-là.','moins','Ce sac est moins cher que celui-là.','“덜”은 moins예요.','moins cher que는 “~보다 덜 비싼”이라는 비교예요.',{glossary:'cher = 비싼'}),
-    write('bon의 남성 단수 비교급을 써요.','meilleur','m으로 시작하는 meilleur예요.','bon의 비교급은 plus bon이 아니라 meilleur예요.',{mode:'word'}),
+    write('bon의 남성 단수 비교급을 써요.','meilleur','m으로 시작해요. 남성 단수라 끝에 e를 붙이지 않아요.','bon의 비교급은 plus bon이 아니라 meilleur예요.',{mode:'word'}),
     arrange('이 가방은 저 가방만큼 커.','Ce sac est aussi grand que celui-là.',['Ce','sac','est','aussi','grand','que','celui-là'],'같은 정도는 aussi … que로 나타내요.','aussi grand que는 크기가 같은 정도라는 뜻이에요.'),
     choose('그녀는 나보다 프랑스어를 더 잘해.','Elle parle ___ français que moi.','mieux','Elle parle mieux français que moi.',['mieux','meilleure','meilleur'],'parler라는 행동을 “더 잘” 한다는 뜻이에요.','동사를 꾸미는 bien의 비교급은 mieux예요. 여성형으로 바꾸지 않아요.'),
     blank('이 수프가 더 맛있어.','Cette soupe est ___.','meilleure','Cette soupe est meilleure.','여성 명사 soupe에 맞춰 meilleur에 e를 붙여요.','meilleure는 여성 단수형이에요. 수프의 맛이나 품질을 비교해요.',{glossary:'la soupe = 수프'}),

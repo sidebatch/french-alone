@@ -11,12 +11,11 @@ import { renderGrammarText } from './grammar-terms.js';
 import { learningRecords, WEEKDAYS, weekDates } from './records-core.js';
 import { createRecords } from './records.js';
 import { createRoom } from './room.js';
-import { stampsForQuestions } from './room-core.js';
 import { createRecordStorage } from './record-storage.js';
 import { createRecordBackup } from './record-backup.js';
 import { browserAutoFile } from './record-autofile.js';
 
-const APP_VERSION = '1.26.0';
+const APP_VERSION = '1.27.0';
 const $ = selector => document.querySelector(selector);
 const icon = (name, cls='') => `<svg aria-hidden="true" class="${cls}"><use href="#i-${name}"/></svg>`;
 const escape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -87,14 +86,19 @@ function lessonCard(lesson) {
 function heading(title) {return `<div class="page-heading"><h1>${title}</h1><span class="date-label">${new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})}</span></div>`;}
 function renderHome() {
   const resume=practice.resumeInfo(),progress=practice.dailyProgress(),stamp=progress.questions>=3;
-  const next=practice.recommended();
+  const mission=resume
+    ? (resume.remaining ? '이번 판에 '+resume.remaining+'문제 남았어요' : '다 풀었어요. 한 판을 마쳐요')
+    : stamp ? '오늘 목표를 달성했어요!' : '한국어를 보고 프랑스어 문장 만들기';
+  const goalSteps=Array.from({length:3},(_,i)=>'<i class="'+(progress.questions>i?'filled':'')+'"></i>').join('');
   const basicResume=lessons.find(lesson=>state.lessonProgress[lesson.id]);
-  const roomMarkup='<div class="home-room-view"><div class="room-entry-actions" role="group" aria-label="루의 방"><button data-action="room-open">'+icon('home')+'방 꾸미기</button><button data-action="room-closet">'+icon('bag')+'루의 옷장</button></div>'+room.renderScene(stamp?'complete':'wave')+'</div>';
+  const roomMarkup='<div class="home-room-view">'+room.renderScene(stamp?'complete':'wave')+'<div class="room-entry-actions" role="group" aria-label="루의 방"><button data-action="room-open">'+icon('home')+'방 꾸미기</button><button data-action="room-closet">'+icon('bag')+'루의 옷장</button></div></div>';
   return '<div class="page-heading home-heading play-home-heading"><div><h1>루와, 가볍게 한 판.</h1></div><a class="home-streak" href="#progress">'+icon('flame')+streak(state)+'일</a></div>'+
-    practice.renderLevelPicker()+'<div class="play-home-grid"><section class="hero play-home-hero" aria-label="오늘의 한 판"><div class="today-line"><span>'+icon('sparkles')+(resume?'이어서 한 판':stamp?'오늘도 해냈어요':practice.level()==='intermediate'?'오늘의 중급 한 판':'오늘의 한 판')+'</span><span class="stamp-label '+(stamp?'is-done':'')+'">'+icon(stamp?'check':'sun')+(stamp?'오늘 스탬프 '+stampsForQuestions(progress.questions)+'개':'오늘 '+Math.min(progress.questions,3)+' / 3')+'</span></div><div class="home-highlights"><div class="home-lesson-actions">'+
-    '<div class="home-mission"><h2>'+(resume?'멈춘 곳부터 이어가요.':stamp?'한 번 더 해볼까요?':'다섯 문제면 충분해요.')+'</h2><p>'+(resume?escape(resume.title)+' · '+(resume.total-resume.index)+'문제 남음':practice.level()==='intermediate'?escape(next.title)+' · 읽고, 직접 쓰기':'<span lang="fr">'+escape(next.pattern.split('+')[0].trim())+'</span> · 읽고, 맞추고, 직접 쓰기')+'</p></div>'+
-    '<button class="primary-button home-play" data-action="'+(resume?'practice-resume':'practice-daily')+'">'+(resume?'이어서 학습하기':'5문제 시작')+icon('arrow')+'</button>'+
-    '<div class="home-play-meta"><span>'+icon('check')+(storage.issue()?'저장 중단':'자동 저장')+'</span><button class="text-link" data-action="practice-light">가볍게 3문제</button></div>'+(basicResume?'<button class="home-basic-resume text-link" data-action="lesson" data-id="'+basicResume.id+'">'+icon('book')+'<span>'+escape(basicResume.subtitle)+' 이어하기</span>'+icon('chevron')+'</button>':'')+'</div>'+roomMarkup+'</div></section>'+
+    practice.renderLevelPicker()+'<div class="play-home-grid"><section class="hero play-home-hero" aria-label="오늘의 한 판">'+
+    '<div class="today-line"><span class="stamp-label '+(stamp?'is-done':'')+'">'+icon(stamp?'check':'sun')+'오늘 목표 <b>'+Math.min(progress.questions,3)+'/3문제</b></span><span class="goal-steps" aria-hidden="true">'+goalSteps+'</span></div>'+
+    '<div class="home-highlights"><div class="home-lesson-actions">'+
+    '<div class="home-mission"><h2>'+mission+'</h2></div>'+
+    '<button class="primary-button home-play" data-action="'+(resume?'practice-resume':'practice-light')+'">'+(resume?(resume.remaining?'이어서 풀기':'한 판 마무리'):'3문제 시작')+icon('arrow')+'</button>'+
+    '<div class="home-play-meta"><span>'+(storage.issue()?'저장 중단':'자동 저장')+'</span></div>'+(basicResume?'<button class="home-basic-resume text-link" data-action="lesson" data-id="'+basicResume.id+'">'+icon('book')+'<span>'+escape(basicResume.subtitle)+' 이어하기</span>'+icon('chevron')+'</button>':'')+'</div>'+roomMarkup+'</div></section>'+
     '<aside class="play-home-side">'+room.renderSummary()+
     '<section class="side-card goal-card home-week"><div class="goal-heading"><h2>이번 주의 발자국</h2><a class="text-link" href="#progress">기록 보기'+icon('chevron')+'</a></div><div class="goal-days">'+weekDates().map((d,i)=>'<div class="day '+(today(d)===today()?'today ':'')+(state.activity[today(d)]?'done':'')+'" aria-label="'+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+(state.activity[today(d)]?'학습 완료':'학습 기록 없음')+'">'+WEEKDAYS[i]+'<span>'+(state.activity[today(d)]?icon('check'):d.getDate())+'</span></div>').join('')+'</div>'+(state.activity[today()]?'<button class="home-record-link" data-action="record-open">'+icon('sparkles')+'오늘 학습 인증</button>':'')+'</section></aside></div>'+
     '<nav class="home-destinations" aria-label="다른 학습"><a href="#lessons" data-action="open-practice"><span>'+icon('book')+'</span><div><b>코스 골라보기</b><small>' + practicePacks.length + '개 코스 · ' + practiceQuestions.length + '문제</small></div>'+icon('chevron')+'</a><a href="#vocabulary" data-action="open-saved"><span>'+icon('cards')+'</span><div><b>나의 단어장</b><small>저장한 표현 '+state.favorites.length+'개</small></div>'+icon('chevron')+'</a><a href="#lessons" data-action="open-basics"><span>'+icon('sun')+'</span><div><b>기초 표현</b><small>짧게 익히는 한마디</small></div>'+icon('chevron')+'</a></nav>';
@@ -157,7 +161,7 @@ function closeDialog() {
   dialog.close();delete dialog.dataset.view;session=null;practice.stop();renderPage();
   const opener=restoreFocus?.dataset;
   const replacement=opener?.action&&[...$('#main').querySelectorAll('[data-action]')].find(button=>button.dataset.action===opener.action&&button.dataset.id===opener.id&&button.dataset.value===opener.value);
-  (restoreFocus?.isConnected?restoreFocus:replacement||$('#main')).focus({preventScroll:true});
+  (restoreFocus?.isConnected?restoreFocus:replacement||$('.home-play')||$('#main')).focus({preventScroll:true});
 }
 function dialogHeader(title,percent=0,label='',autosave=false) {
   return `<div class="dialog-header"><h2 id="dialog-title">${title}</h2><div class="dialog-header-meta">${autosave?`<span class="autosave-label">${icon('check')}${storage.issue()?'저장 중단':'자동 저장'}</span>`:''}${label?`<span class="dialog-step">${label}</span>`:''}</div><button class="icon-button" data-action="close" aria-label="${autosave?'저장하고 학습 닫기':'학습 닫기'}">${icon('close')}</button></div>${percent?`<div class="progress-track dialog-progress" role="progressbar" aria-label="학습 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(percent)}"><span style="width:${percent}%"></span></div>`:''}`;

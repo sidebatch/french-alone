@@ -101,7 +101,7 @@ test('detail dialog, sound setting and focused typing errors are usable',async()
   f.click('.header-settings');assert.equal(f.$('#effects-volume').value,'0');
   f.click('#study-dialog [data-action="close"]');
   f.nav('home');
-  f.click('.hero [data-action="practice-daily"]');
+  f.click('.hero [data-action="practice-light"]');
   f.click('[data-action="practice-choice"][data-value="veux"]');
   f.click('[data-action="practice-next"]');
   const field=f.$('#practice-input');assert.ok(field);

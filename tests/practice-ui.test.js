@@ -15,7 +15,7 @@ let fixtureNumber=0;
 
 test('daily choice keeps the sentence blank through a hint and resume until the learner reveals it',async()=>{
   const f=await setup();
-  f.click('[data-action="practice-daily"]');
+  f.click('[data-action="practice-light"]');
   const q=f.current();
   assert.equal(q.id,'want-1');
   const cue=q.cue.replace('___','···');
@@ -33,7 +33,7 @@ test('daily choice keeps the sentence blank through a hint and resume until the 
   resumed.click('[data-action="practice-hint"]');
   assert.equal(resumed.$('.practice-cue').textContent,q.full);
   resumed.click('[data-action="practice-next"]');
-  const result=JSON.parse(resumed.dom.window.localStorage.getItem(PRACTICE_DRAFT_KEY)).sessions.daily.results[0];
+  const result=JSON.parse(resumed.dom.window.localStorage.getItem(PRACTICE_DRAFT_KEY)).sessions.light.results[0];
   assert.equal(result.correct,false);
   assert.equal(result.needsReview,true);
 });
@@ -150,7 +150,7 @@ test('follow-up rounds resume exact input and retry errors without changing basi
 });
 
 test('short rounds retain the input, resume assisted tiles and retry only the difficult question',async()=>{
-  const f=await setup();f.click('[data-action="practice-daily"]');f.answer();
+  const f=await setup();f.click('[data-action="practice-light"]');f.answer();
   const input=f.$('#practice-input');f.type('veu');assert.equal(f.$('#practice-input'),input);
   assert.equal(f.$('.game-body #practice-feedback').hidden,false);
   assert.equal(f.$('.game-footer #word-feedback'),null);
@@ -171,14 +171,14 @@ test('short rounds retain the input, resume assisted tiles and retry only the di
   for(const letter of ['e','u','x'])restored.pick(letter);
   restored.click('[data-action="practice-check"]');restored.click('[data-action="practice-next"]');
   while(restored.current())restored.answer();
-  assert.equal(restored.saved().runs[0].independent,2);
+  assert.equal(restored.saved().runs[0].independent,1);
   assert.equal(restored.saved().cards['want-2'].independent,false);
-  assert.equal(restored.saved().cards['want-5'].sentence,true);
+  assert.equal(restored.saved().cards['want-3'].sentence,true);
   restored.click('[data-action="practice-retry"]');assert.equal(restored.current().id,'want-2');
   assert.ok(restored.$('#practice-input'));restored.answer();
   assert.equal(restored.saved().runs[1].total,1);assert.equal(restored.saved().runs[1].independent,1);
   assert.match(restored.$('.result-growth').textContent,/막혔던 1개/);
-  restored.click('[data-action="practice-more"]');assert.equal(restored.current().id,'want-6');
+  restored.click('[data-action="practice-more"]');assert.equal(restored.current().id,'want-4');
   assert.equal(restored.errors.length,0);
 });
 
@@ -198,30 +198,30 @@ test('three-question round stamps once, updates partial-course filters and survi
 test('promoted review formats and revealed answers remain honest after a quick-round reload',async()=>{
   const initial=freshPractice(),pack=practicePacks[0];
   recordPractice(initial,pack.questions.map(q=>({id:q.id,correct:true,independent:false})),{packId:pack.id,date:addDays(today(),-1)});
-  const f=await setup(initial);f.click('[data-action="practice-daily"]');assert.ok(f.$('#practice-input'));
+  const f=await setup(initial);f.click('[data-action="practice-light"]');assert.ok(f.$('#practice-input'));
   f.type('wrong');f.click('[data-action="practice-hint"]');
   assert.equal(f.$('#practice-input').value,'veux');f.click('#study-dialog [data-action="close"]');
   const drafts=JSON.parse(f.dom.window.localStorage.getItem(PRACTICE_DRAFT_KEY));
   const restored=await setup(initial,drafts);restored.click('[data-action="practice-resume"]');
   assert.ok(restored.$('[data-action="practice-next"]'));assert.equal(restored.$('.practice-model'),null);
   restored.click('[data-action="practice-next"]');while(restored.current())restored.answer();
-  const result=restored.saved().runs.at(-1);assert.equal(result.total,5);assert.equal(result.correct,4);
-  assert.equal(result.independent,4);assert.equal(restored.saved().cards['want-1'].strength,0);
-  assert.ok(restored.saved().cards['want-extra-3'].independent);
+  const result=restored.saved().runs.at(-1);assert.equal(result.total,3);assert.equal(result.correct,2);
+  assert.equal(result.independent,2);assert.equal(restored.saved().cards['want-1'].strength,0);
+  assert.ok(restored.saved().cards['want-extra-1'].independent);
 });
 
 test('level switching keeps both short-round drafts and resumes the chosen level after reload',async()=>{
-  const f=await setup();f.click('[data-action="practice-daily"]');f.answer();
+  const f=await setup();f.click('[data-action="practice-light"]');f.answer();
   f.$('#practice-input').value='ve';f.$('#practice-input').dispatchEvent(new f.dom.window.Event('input',{bubbles:true}));f.click('#study-dialog [data-action="close"]');
   f.click('[data-action="practice-level"][data-value="intermediate"]');assert.equal(f.$('[data-action="practice-resume"]'),null);
-  f.click('[data-action="practice-daily"]');assert.equal(f.current().id,'past-events-1');f.answer();
-  f.$('#practice-input').value='regard';f.$('#practice-input').dispatchEvent(new f.dom.window.Event('input',{bubbles:true}));f.click('#study-dialog [data-action="close"]');
+  f.click('[data-action="practice-light"]');assert.equal(f.current().id,'past-events-1');f.answer();
+  f.$('#practice-input').value='v';f.$('#practice-input').dispatchEvent(new f.dom.window.Event('input',{bubbles:true}));f.click('#study-dialog [data-action="close"]');
   f.click('[data-action="practice-level"][data-value="beginner"]');f.click('[data-action="practice-resume"]');assert.equal(f.$('#practice-input').value,'ve');f.click('#study-dialog [data-action="close"]');
   f.click('[data-action="practice-level"][data-value="intermediate"]');
   const drafts=JSON.parse(f.dom.window.localStorage.getItem(PRACTICE_DRAFT_KEY));const restored=await setup(f.saved(),drafts);
   assert.equal(restored.$('[data-action="practice-level"][data-value="intermediate"]').getAttribute('aria-pressed'),'true');
-  restored.click('[data-action="practice-resume"]');assert.equal(restored.$('#practice-input').value,'regard');while(restored.current())restored.answer();
-  assert.equal(restored.saved().runs.at(-1).packId,'daily-intermediate');restored.click('[data-action="practice-more"]');assert.equal(restored.current().id,'past-events-6');
+  restored.click('[data-action="practice-resume"]');assert.equal(restored.$('#practice-input').value,'v');while(restored.current())restored.answer();
+  assert.equal(restored.saved().runs.at(-1).packId,'light-intermediate');restored.click('[data-action="practice-more"]');assert.equal(restored.current().id,'past-events-4');
 });
 
 test('intermediate courses and review are available without finishing beginner courses',async()=>{
@@ -289,7 +289,7 @@ test('sentence answers wrap, preserve accent edits on resume, and submit with En
   assert.equal(f.errors.length,0);
 });
 test('course filters and compact home keep unfinished courses accessible',async()=>{
-  const f=await setup();assert.equal(document.querySelectorAll('.practice-pack').length,0);assert.ok(f.$('[data-action="practice-daily"]'));
+  const f=await setup();assert.equal(document.querySelectorAll('.practice-pack').length,0);assert.ok(f.$('[data-action="practice-light"]'));
   f.dom.window.history.replaceState({},'','#lessons');f.dom.window.dispatchEvent(new f.dom.window.HashChangeEvent('hashchange'));
   assert.equal(document.querySelectorAll('.practice-pack').length,11);
   f.click('[data-action="practice-unit"][data-value="outside"]');assert.equal(document.querySelectorAll('.practice-pack').length,3);
@@ -326,14 +326,14 @@ test('a round handles wrong answers, hints, tile undo, independent transfer, con
   pick('Je');click('[data-action="practice-unpick"]');assert.equal(document.querySelectorAll('.tile-answer .word-tile').length,0);
   answer();
   while(current())answer();
-  assert.match($('.practice-completion .dialog-title').textContent,/한 판 해냈어요/);
+  assert.match($('.practice-completion .dialog-title').textContent,/새 문장 [1-9]개를 혼자 썼어요/);
   assert.equal(document.activeElement,$('.practice-completion .dialog-title'));
   assert.match($('.completion-reward').textContent,/\+70 XP/);
   assert.match($('.result-stats').textContent,/10 \/ 10/);
   assert.equal(saved().runs.length,1);assert.equal(saved().runs[0].independent,4);assert.equal(saved().runs[0].xp,70);assert.equal(saved().runs[0].transfer,true);
   assert.equal(saved().cards['want-2'].strength,0);assert.equal(saved().cards['want-10'].strength,1);
   const baseline=JSON.parse(f.dom.window.localStorage.getItem(STORAGE_KEY));assert.equal(Object.values(baseline.activity)[0].xp,70);assert.equal(Object.values(baseline.activity)[0].words,2);
-  click('[data-action="practice-close"]');f.nav('home');assert.ok($('.stamp-label.is-done'));click('[data-action="practice-daily"]');assert.equal(current().id,'want-extra-1');click('#study-dialog [data-action="close"]');assert.equal(saved().runs.length,1);
+  click('[data-action="practice-close"]');f.nav('home');assert.ok($('.stamp-label.is-done'));click('[data-action="practice-light"]');assert.equal(current().id,'want-extra-1');click('#study-dialog [data-action="close"]');assert.equal(saved().runs.length,1);
   assert.equal($('#study-dialog').open,false);assert.ok($('.lou-room.has-plant'));
   click('[data-action="settings"]');click('[data-action="reset-confirm"]');click('[data-action="reset"]');assert.deepEqual(saved().cards,{});assert.deepEqual(saved().runs,[]);assert.equal(f.errors.length,0);
 });
@@ -372,7 +372,7 @@ test('all 250 questions open their targeted mini lesson without changing scores 
     assert.equal(f.saved().runs.at(-1).independent,6);assert.equal(f.saved().runs.at(-1).transfer,true);f.click('[data-action="practice-close"]');
   }
   assert.equal(f.saved().runs.length,25);
-  const restored=await setup(f.saved());assert.ok(restored.$('.hero [data-action="practice-daily"]'));
+  const restored=await setup(f.saved());assert.ok(restored.$('.hero [data-action="practice-light"]'));
   restored.course('want');while(restored.current())restored.answer();
   assert.equal(restored.$('.completion-reward').textContent,'0 XP');
   assert.equal(restored.saved().runs.at(-1).xp,0);assert.equal(restored.saved().runs.at(-1).transfer,false);assert.equal(restored.errors.length,0);
@@ -516,8 +516,12 @@ test('settings open installation help through the existing PWA controls',async()
   f.$('#pwa-close').click();assert.equal(f.$('#install-dialog').open,false);f.dom.window.close();
 });
 
-test('the last full sentence survives a reload and only unaided typing earns sentence credit',async()=>{
-  const f=await setup();f.click('[data-action="practice-daily"]');
+test('a saved five-question round keeps its last sentence and switches to three for the next round',async()=>{
+  const daily={packId:'daily',questionIds:['want-1','want-2','want-3','want-4','want-5'],
+    formats:['choice','input','input','order','sentence'],index:0,results:[],current:{}};
+  const f=await setup(undefined,{version:1,sessions:{daily}});
+  assert.equal(f.$('.home-play').textContent,'이어서 풀기');
+  f.click('.home-play');
   for(let i=0;i<4;i++)f.answer();
   assert.equal(f.current().id,'want-5');
   assert.equal(f.$('.practice-cue'),null);assert.equal(f.$('[data-action="practice-choice"]'),null);
@@ -530,6 +534,11 @@ test('the last full sentence survives a reload and only unaided typing earns sen
   assert.equal(g.saved().cards['want-5'].sentence,true);
   assert.equal(g.saved().runs.length,1);
   assert.equal(g.saved().days[today()].questions,5);
+  assert.equal(g.$('[data-action="practice-more"]').textContent,'다음 3문제');
+  g.click('[data-action="practice-more"]');
+  assert.equal(g.current().id,'want-6');
+  while(g.current())g.answer();
+  assert.deepEqual(g.saved().runs.map(run=>run.total),[5,3]);
 });
 
 test('old light drafts retain the final blank and do not count one word as a full sentence',async()=>{
@@ -594,4 +603,50 @@ test('multi-sentence applications resume via the library with partial text and p
   g.click('#study-dialog [data-action="practice-retry"]');assert.ok(g.$('textarea#practice-input'));
   g.answer();assert.deepEqual(g.saved().applications,[]);
   assert.equal(g.errors.length,0);
+});
+
+test('home separates the daily goal from round length and counts only unanswered questions on resume',async()=>{
+  const f=await setup();
+  assert.equal(f.$('.stamp-label').textContent,'오늘 목표 0/3문제');
+  assert.equal(f.$('.home-play').textContent,'3문제 시작');
+  assert.equal(document.querySelectorAll('.home-lesson-actions button').length,1);
+  assert.doesNotMatch(f.$('.home-lesson-actions').textContent,/5문제|3문제만 풀기/);
+  f.click('.home-play');f.choose('veux');f.click('#study-dialog [data-action="close"]');
+  assert.equal(f.$('.home-play').textContent,'이어서 풀기');
+  assert.equal(f.$('.home-mission').textContent,'이번 판에 2문제 남았어요');
+  f.click('.home-play');f.click('[data-action="practice-next"]');
+  f.type('veu');f.click('#study-dialog [data-action="close"]');
+  assert.equal(f.$('.home-mission').textContent,'이번 판에 2문제 남았어요');
+  f.click('.home-play');assert.equal(f.$('#practice-input').value,'veu');
+  assert.deepEqual(f.errors,[]);
+});
+
+test('grammar hint protects the sentence and audio until the user explicitly reveals or solves the choice',async()=>{
+  const f=await setup();
+  f.click('[data-action="practice-light"]');f.choose('peux');
+  assert.match(f.$('#practice-goal').textContent,/이번에 연습할 표현/);
+  assert.equal(f.$('.why-button').textContent,'문법 힌트');
+  f.click('.why-button');
+  assert.match(f.$('#practice-explanation').textContent,/동사원형/);
+  assert.ok(!f.$('#study-dialog').textContent.includes(f.current().full));
+  assert.equal(f.$('[data-action="practice-sound"]'),null);
+  assert.equal(f.$('[data-action="practice-next"]'),null);
+  f.click('.footer-hint');
+  assert.equal(f.$('.practice-cue').textContent,f.current().full);
+  assert.equal(f.$('.why-button').textContent,'해설 보기');
+  f.click('.why-button');
+  assert.ok(f.$('[data-action="practice-sound"]'));
+  f.click('[data-action="practice-next"]');f.answer();f.type('Je veux dormir.');
+  f.click('#study-dialog [data-action="close"]');
+  assert.equal(f.$('.home-play').textContent,'한 판 마무리');
+  assert.equal(f.$('[data-action="practice-light"]'),null);
+  f.click('.home-play');f.click('[data-action="practice-next"]');
+  assert.equal(f.$('.game-result .result-growth').textContent,'새 문장 1개를 혼자 썼어요.');
+  assert.equal(f.$('.game-result .primary-button').dataset.action,'practice-close');
+  assert.equal(f.$('.game-result .secondary-button').textContent,'헷갈린 1문제 다시 풀기');
+  assert.match(f.$('.result-stats').textContent,/맞힌 문제 2 \/ 3/);
+  assert.equal(f.saved().runs[0].correct,2);
+  f.click('[data-action="practice-close"]');
+  assert.equal(f.$('.stamp-label').textContent,'오늘 목표 3/3문제');
+  assert.deepEqual(f.errors,[]);
 });
