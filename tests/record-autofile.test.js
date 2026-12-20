@@ -172,3 +172,88 @@ test('canceling or rejecting a replacement choice preserves the existing automat
   await f.auto.flush();assert.equal(xp(parseBackup(f.file.text)),120);assert.equal(f.meta.value.handle,f.file);
   const denied=handle();denied.granted=false;await f.auto.choose(denied);await f.auto.connect('device');f.auto.cancelChoice();assert.equal(f.auto.state().phase,'ready');
 });
+
+const ROOM=RECORD_KEYS[4];
+const wardrobe=JSON.stringify({version:1,revision:1,purchases:{'citron-raincoat':{cost:2}},layout:{look:{body:'citron-raincoat'}}});
+async function withWardrobe() {
+  const f=await connected();
+  f.storage.setItem(ROOM,wardrobe);await f.auto.flush();
+  return f;
+}
+
+test('a missing wardrobe is recovered from a matching file even without local snapshots',async()=>{
+  const f=await withWardrobe();
+  f.raw.removeItem(ROOM);
+  const next=setup(f.raw,f.meta);await next.auto.initialize();await next.auto.flush();
+  assert.equal(f.raw.getItem(ROOM),wardrobe);
+  assert.equal(parseBackup(f.file.text).data[ROOM],wardrobe);
+  assert.equal(next.auto.state().phase,'ready');
+  assert.equal(next.storage.issue(),null);
+});
+
+test('partial loss with newer local progress or unknown versions requires review and keeps both copies',async()=>{
+  for(const value of [null,'{broken','{"version":2,"layout":{}}']) {
+    const f=await withWardrobe(),before=f.file.text;
+    f.raw.setItem(BASE,data(200)[BASE]);f.raw.setItem(ROOM,value);
+    const next=setup(f.raw,f.meta);await next.auto.initialize();await next.auto.flush();
+    assert.equal(next.auto.state().phase,'conflict');
+    assert.equal(f.raw.getItem(BASE),data(200)[BASE]);assert.equal(f.raw.getItem(ROOM),value);
+    assert.equal(f.file.text,before);assert.ok(next.storage.issue());
+    assert.equal(next.auto.preview().file.backup.data[ROOM],wardrobe);
+  }
+});
+
+test('a disappearing record during a queued write cannot erase the connected copy',async()=>{
+  const f=await withWardrobe(),before=f.file.text;
+  f.storage.setItem(BASE,data(150)[BASE]);f.raw.removeItem(ROOM);
+  await f.auto.flush();
+  assert.equal(f.file.text,before);assert.equal(f.auto.state().phase,'error');
+});
+
+test('an externally emptied bundle never erases device progress even with a later timestamp',async()=>{
+  const f=await withWardrobe(),before=snapshot(f.raw);
+  f.file.text=f.storage.exportData(data(0),'1.23.0');
+  const next=setup(f.raw,f.meta);await next.auto.initialize();
+  assert.deepEqual(snapshot(f.raw),before);assert.equal(next.auto.state().phase,'conflict');
+});
+
+test('a file choice expires when device records change before the reload',async()=>{
+  const f=await connected(),file=handle(f.storage.exportData(data(150),'1.23.0'));
+  await f.auto.choose(file);await f.auto.connect('file');
+  f.raw.setItem(BASE,data(190)[BASE]);
+  const next=setup(f.raw,f.meta);await next.auto.initialize();
+  assert.deepEqual(snapshot(f.raw),data(190));assert.equal(next.auto.state().phase,'conflict');
+});
+
+test('revoked permission does not allow default room data to replace missing purchases',async()=>{
+  const f=await withWardrobe(),before=f.file.text;f.file.granted=false;
+  f.raw.removeItem(ROOM);
+  const next=setup(f.raw,f.meta);await next.auto.initialize();
+  assert.equal(next.auto.state().phase,'permission');
+  assert.throws(()=>next.storage.setItem(ROOM,'{"version":1,"purchases":{}}'));
+  f.file.granted=true;
+  const retry=setup(f.raw,f.meta);await retry.auto.initialize();
+  assert.equal(f.raw.getItem(ROOM),wardrobe);assert.equal(f.file.text,before);
+});
+
+test('a reset of only the room in a nonempty device or file cannot drop paid items',async()=>{
+  for(const source of ['device','file']) {
+    const f=await withWardrobe(),reset={...data(),[ROOM]:'{"version":1,"purchases":{}}'};
+    if(source==='device')f.raw.setItem(ROOM,reset[ROOM]);
+    else f.file.text=f.storage.exportData(reset,'1.23.1');
+    const before=f.file.text,device=snapshot(f.raw),next=setup(f.raw,f.meta);
+    await next.auto.initialize();await next.auto.flush();
+    assert.equal(next.auto.state().phase,'conflict');
+    assert.deepEqual(snapshot(f.raw),device);assert.equal(f.file.text,before);
+  }
+});
+
+test('a newer unsynced checkpoint remains available when all primary records disappear',async()=>{
+  const f=await connected();f.meta.value.savedAt='2020-01-01T00:00:00Z';
+  f.storage.setItem(BASE,data(160)[BASE]);f.storage.checkpoint();
+  f.raw.removeItem(BASE);
+  const next=setup(f.raw,f.meta);await next.auto.initialize();
+  assert.equal(next.auto.state().phase,'conflict');
+  assert.equal(xp(next.storage.inspect().backups[0]),160);
+  assert.equal(xp(parseBackup(f.file.text)),80);
+});

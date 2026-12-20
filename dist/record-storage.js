@@ -50,13 +50,33 @@ export function summarizeRecords(data) {
   const spent = Object.values(room.purchases||{}).reduce((n,item)=>n+(Number.isFinite(item.cost)?Math.max(0,item.cost):0),0);
   return {days:days.size,xp,cards:Object.keys(practice.cards||{}).length,stamps:Math.max(0,earned-spent),
     purchases:Object.keys(room.purchases||{}).length,drafts:Object.keys(drafts.sessions||{}).length,
-    lessons:(base.completed||[]).length,favorites:(base.favorites||[]).length,grammar:Object.keys(grammar.counts||{}).length};
+    lessons:(base.completed||[]).length,lessonDrafts:Object.keys(base.lessonProgress||{}).length,favorites:(base.favorites||[]).length,grammar:Object.keys(grammar.counts||{}).length};
 }
 
-function meaningful(data) {
-  return Object.values(summarizeRecords(data)).some(value=>value>0) || (()=>{
-    try { const room=JSON.parse(data[RECORD_KEYS[4]]);return room?.revision>0; } catch { return false; }
-  })();
+export function hasRecords(data) {
+  // Include unfinished lessons and room edits even before the first XP or purchase.
+  return RECORD_KEYS.some((key,index)=>{
+    if (data[key]==null || recordStatus(key,data[key])!=='ok') return false;
+    const value=JSON.parse(data[key]);
+    return shapes[index].arrays.some(name=>value[name]?.length) ||
+      shapes[index].objects.some(name=>name!=='layout' && Object.keys(value[name]||{}).length) ||
+      (key==='bonjour-room-v1' && value.revision>0);
+  });
+}
+export function missingRecords(data,reference) {
+  return RECORD_KEYS.filter(key=>data[key]===null && reference[key]!=null && hasRecords({[key]:reference[key]}));
+}
+// These totals only grow during normal use. Favorites, drafts and outfits can
+// be removed deliberately, so a smaller editable collection is not a reset.
+export function regressedRecords(data,reference) {
+  const [base,practice,,,room]=RECORD_KEYS;
+  return [base,practice,room].filter(key=>{
+    if (data[key]===reference[key] || recordStatus(key,data[key])!=='ok' || recordStatus(key,reference[key])!=='ok') return false;
+    const before=JSON.parse(reference[key]),after=JSON.parse(data[key]);
+    if (key===room) return Object.keys(before.purchases||{}).some(id=>!Object.hasOwn(after.purchases||{},id));
+    const [days,count]=key===base?['activity','xp']:['days','questions'];
+    return Object.entries(before[days]||{}).some(([date,day])=>day[count]>(after[days]?.[date]?.[count]??0));
+  });
 }
 function validData(data) {
   return object(data) && Object.keys(data).length===RECORD_KEYS.length && RECORD_KEYS.every(key=>
@@ -123,7 +143,7 @@ export function createRecordStorage(raw, {now=()=>new Date(),schedule=setTimeout
     if (timer!==null) { cancel(timer);timer=null; }
     if (stopped || blocked || backupProblem) return false;
     const snapshot=capture();
-    if (!validData(snapshot.data) || Object.values(snapshot.statuses).includes('unavailable') || !same(snapshot.data,expected) || !meaningful(snapshot.data)) return false;
+    if (!validData(snapshot.data) || Object.values(snapshot.statuses).includes('unavailable') || !same(snapshot.data,expected) || !hasRecords(snapshot.data)) return false;
     const entries=readSnapshots();
     if (backupProblem) return false; // Never replace an unreadable backup with an empty list.
     const at=now().toISOString(), day=localDate(now());
@@ -205,9 +225,14 @@ export function createRecordStorage(raw, {now=()=>new Date(),schedule=setTimeout
   const journal=readRecovery();
   if (journal && journal.phase!=='saved') fail('restore','지난 복원이 끝나지 않았어요. 복원 전 보관본을 먼저 확인해 주세요.');
   const previous=readSnapshots();
-  if (!blocked && previous.some(entry=>RECORD_KEYS.some(key=>initial.data[key]===null && entry.data[key]!==null &&
-    !(journal?.phase==='saved' && entry.at<=journal.at && journal.missingKeys?.includes(key)) && meaningful({[key]:entry.data[key]})))) {
+  if (!blocked && previous.some(entry=>missingRecords(initial.data,entry.data).some(key=>
+    !(journal?.phase==='saved' && entry.at<=journal.at && journal.missingKeys?.includes(key))))) {
     fail('missing','현재 기록 일부가 보이지 않지만 기기 보관본이 있어요. 복원할 기록을 확인해 주세요.');
+  }
+  const latest=previous.find(entry=>entry.kind==='latest');
+  if (!blocked && latest && !(journal?.phase==='saved' && latest.at<=journal.at) &&
+      regressedRecords(initial.data,latest.data).length) {
+    fail('regression','최근 기기 보관본보다 학습량이나 구매 기록이 줄었어요. 저장을 멈췄으니 보관본과 비교해 주세요.');
   }
   if (!blocked) checkpoint();
   return {
@@ -240,6 +265,11 @@ export function createRecordStorage(raw, {now=()=>new Date(),schedule=setTimeout
       if (timer!==null) cancel(timer);
       timer=schedule(checkpoint,700);
       savedListener();
+    },
+    protectAgainst(data,baseline) {
+      const missing=missingRecords(data,baseline);
+      if (missing.length) fail('missing',missing.map(key=>RECORD_LABELS[key]).join(', ')+' 기록이 보이지 않아요. 자동 백업을 확인할 때까지 저장을 멈췄어요.');
+      if (regressedRecords(data,baseline).length) fail('regression','마지막 파일 저장 때보다 학습량이나 구매 기록이 줄었어요. 저장을 멈췄으니 파일과 비교해 주세요.');
     },
     inspect,checkpoint,restore,exportCurrent,exportData,clearBackupsForReset,
     issue:()=>blocked,

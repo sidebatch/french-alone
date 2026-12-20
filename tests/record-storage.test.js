@@ -228,3 +228,27 @@ test('damaged recovery metadata protects originals without crashing initializati
   assert.deepEqual(rawRecords(raw),data);
   assert.throws(()=>store.setItem(BASE,JSON.stringify(freshState())));
 });
+
+test('an unfinished first lesson is protected even before the learner earns XP',()=>{
+  const base=freshState();base.lessonProgress.greetings={phase:'learn',index:1};
+  const raw=memory({[BASE]:JSON.stringify(base)}),store=make(raw);
+  assert.equal(store.inspect().summary.lessonDrafts,1);
+  raw.removeItem(BASE);
+  const reopened=make(raw);
+  assert.equal(reopened.issue().kind,'missing');
+  assert.equal(reopened.inspect().backups[0].data[BASE],JSON.stringify(base));
+});
+
+test('a valid-looking reset cannot replace the latest device copy without confirmation',()=>{
+  for(const [key,empty] of [[BASE,freshState()],[PRACTICE,freshPractice()],[ROOM,freshRoom()]]) {
+    const raw=memory(fixture());make(raw);
+    const before=raw.getItem(SNAPSHOT_KEY);
+    raw.setItem(key,JSON.stringify(empty));
+    const reopened=make(raw);
+    assert.equal(reopened.issue().kind,'regression');
+    assert.equal(reopened.checkpoint(),false);
+    assert.equal(raw.getItem(SNAPSHOT_KEY),before);
+    reopened.restore(reopened.inspect().backups[0].data);
+    assert.deepEqual(rawRecords(raw),fixture());
+  }
+});

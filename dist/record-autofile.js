@@ -1,8 +1,7 @@
-import {RECORD_KEYS,MAX_BACKUP_BYTES,parseBackup,summarizeRecords} from './record-storage.js';
+import {RECORD_KEYS,MAX_BACKUP_BYTES,parseBackup,hasRecords,missingRecords,regressedRecords} from './record-storage.js';
 
 export const AUTO_FILE_DB='french-alone-file-backup-v1';
 const same=(a,b)=>!!a&&!!b&&RECORD_KEYS.every(key=>a[key]===b[key]);
-const hasRecords=data=>Object.values(summarizeRecords(data)).some(value=>value>0)||(()=>{try{return JSON.parse(data['bonjour-room-v1'])?.revision>0;}catch{return false;}})();
 const readable=snapshot=>Object.values(snapshot.statuses).every(value=>['ok','missing'].includes(value));
 const textError=message=>new Error(message);
 const timeout=(promise,ms=8000)=>new Promise((resolve,reject)=>{
@@ -59,7 +58,7 @@ export function createAutoFile({storage,version,handleStore,supported,lock,now=(
   }
   async function permission(handle,request=false) {
     const granted=request?await handle.requestPermission({mode:'readwrite'}):await handle.queryPermission({mode:'readwrite'});
-    if(granted!=='granted'){setPhase('permission','자동 백업 파일 접근을 다시 허용해 주세요. 기기 안 저장은 계속돼요.');return false;}
+    if(granted!=='granted'){setPhase('permission','자동 백업 파일 접근을 다시 허용해 주세요. 기기 기록은 그대로 두었어요.');return false;}
     return true;
   }
   async function remember(meta) {
@@ -91,27 +90,54 @@ export function createAutoFile({storage,version,handleStore,supported,lock,now=(
         connection=await handleStore.get();
         if(!connection){setPhase('off');return;}
         if(!connection.handle?.getFile||!connection.lastData)throw textError('파일 연결 정보를 읽지 못했어요. 기존 파일을 다시 연결해 주세요.');
+        // Protect partial records even if Android needs a new file permission.
+        if(!connection.loadFile)storage.protectAgainst(storage.inspect().data,connection.lastData);
         if(!await permission(connection.handle))return;
         const file=await read(connection.handle);
         if(!file.backup)throw textError('연결한 백업 파일이 비어 있어요. 현재 기기 기록으로 덮어쓰지 않고 확인을 기다려요.');
         const snapshot=storage.inspect(),device=snapshot.data;
         if(Object.values(snapshot.statuses).includes('unavailable'))throw textError('기기 원본을 읽지 못해 파일을 불러오지 않았어요. 원본을 지우지 말고 다시 열어 주세요.');
-        if(connection.loadFile&&!same(file.backup.data,connection.lastData)) {
-          pending={handle:connection.handle,file,device};setPhase('conflict','선택한 뒤 파일 기록이 바뀌었어요. 사용할 기록을 다시 확인해 주세요.');
-        } else if(!connection.loadFile&&Date.parse(file.backup.exportedAt)<Date.parse(connection.savedAt)&&!same(file.backup.data,connection.lastData)) {
-          // Replacing the linked document with an older download must not rewind progress.
-          if(!hasRecords(device)&&hasRecords(connection.lastData))storage.restore(connection.lastData,{resume:true});
-          pending={handle:connection.handle,file,device:storage.inspect().data};setPhase('conflict','파일이 최근 저장 기록보다 오래됐어요. 최신 기기 기록을 유지하고 확인을 기다려요.');
-        } else if(same(device,file.backup.data)) {
-          await remember({...connection,loadFile:false,lastData:device,savedAt:file.backup.exportedAt});setPhase('ready');
-        } else if(connection.loadFile||!readable(snapshot)||(!hasRecords(device)&&hasRecords(file.backup.data))||same(device,connection.lastData)) {
-          storage.restore(file.backup.data,{resume:true});
-          await remember({...connection,loadFile:false,lastData:file.backup.data,savedAt:file.backup.exportedAt});setPhase('ready','자동 백업 파일에서 기록을 불러왔어요.');
-        } else if(same(file.backup.data,connection.lastData)) {
+        const baseline=connection.lastData,remote=file.backup.data;
+        const conflict=note=>{
+          pending={handle:connection.handle,file,device:storage.inspect().data};
+          setPhase('conflict',note);
+        };
+        const useFile=async()=>{
+          storage.restore(remote,{resume:true});
+          await remember({...connection,loadFile:false,selectedDevice:undefined,lastData:remote,savedAt:file.backup.exportedAt});
+          setPhase('ready','자동 백업 파일에서 기록을 불러왔어요.');
+        };
+        if(connection.loadFile) {
+          if(!same(remote,baseline)||!same(device,connection.selectedDevice)) {
+            conflict('선택한 뒤 기기나 파일 기록이 바뀌었어요. 사용할 기록을 다시 확인해 주세요.');
+          } else await useFile();
+          return;
+        }
+        if(['read','restore'].includes(snapshot.blocked?.kind))throw textError(snapshot.blocked.message);
+        const missing=missingRecords(device,baseline);
+        storage.protectAgainst(device,baseline);
+        const survivingChanges=RECORD_KEYS.some(key=>device[key]!==null && device[key]!==baseline[key]);
+        const latest=snapshot.backups.find(entry=>entry.kind==='latest');
+        const unsyncedCopy=latest && Date.parse(latest.at)>=Date.parse(connection.savedAt) &&
+          ![device,baseline,remote].some(data=>same(latest.data,data));
+        if(!readable(snapshot) || (storage.issue() && (!missing.length || unsyncedCopy))) {
+          conflict('기기 원본과 보관본을 먼저 확인해 주세요. 파일과 기기 기록은 그대로 두었어요.');
+        } else if(!same(remote,baseline) && (Date.parse(file.backup.exportedAt)<Date.parse(connection.savedAt) ||
+          missingRecords(remote,baseline).length || regressedRecords(remote,baseline).length || (!hasRecords(remote)&&hasRecords(baseline)))) {
+          if(!survivingChanges && missing.length)storage.restore(baseline,{resume:true});
+          conflict('파일이 이전보다 오래됐거나 일부 기록이 없어요. 사용할 기록을 확인해 주세요.');
+        } else if(missing.length) {
+          if(survivingChanges || !same(remote,baseline))conflict('기기에 없는 항목과 변경된 기록이 함께 있어요. 파일과 기기 기록을 비교해 주세요.');
+          else await useFile();
+        } else if(same(device,remote)) {
+          await remember({...connection,lastData:device,savedAt:file.backup.exportedAt});setPhase('ready');
+        } else if(same(device,baseline)) {
+          await useFile();
+        } else if(same(remote,baseline)) {
           // The browser copy contains changes saved before a previous file write finished.
           dirty=true;setPhase('pending','기기에 남은 최신 기록을 같은 파일에 저장하고 있어요.');
         } else {
-          pending={handle:connection.handle,file,device};setPhase('conflict','파일과 기기에 서로 다른 기록이 있어요. 사용할 기록을 확인해 주세요.');
+          conflict('파일과 기기에 서로 다른 기록이 있어요. 사용할 기록을 확인해 주세요.');
         }
       });
     } catch(error){failed(error);}
@@ -133,6 +159,7 @@ export function createAutoFile({storage,version,handleStore,supported,lock,now=(
       if(meta?.id!==connection.id)throw textError('다른 창에서 파일 연결을 바꿨어요. 앱을 다시 열어 주세요.');
       if(!await permission(connection.handle))return;
       const file=await read(connection.handle),data=local(),stamp=revision;
+      storage.protectAgainst(data,meta.lastData);
       if(storage.issue())throw textError('기기 원본 보호 중에는 자동 파일을 갱신하지 않아요. 기록 확인·백업을 열어 주세요.');
       if(!file.backup)throw textError('백업 파일이 비어 있어 갱신을 멈췄어요. 파일 연결을 확인해 주세요.');
       if(!same(file.backup.data,meta.lastData)&&!same(file.backup.data,data))throw textError('백업 파일이 다른 곳에서 바뀌었어요. 사용할 기록을 확인해 주세요.');
@@ -167,7 +194,7 @@ export function createAutoFile({storage,version,handleStore,supported,lock,now=(
       if(source==='device'&&storage.issue())throw textError('원본 보호 중에는 기기 기록으로 자동 파일을 바꾸지 않아요.');
       const saved=same(data,fresh.backup?.data)?fresh.backup:await writeFile(choice.handle,envelope(data,fresh.backup),fresh.text);
       const reload=source==='file'&&!same(device,data);
-      await remember({id:globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random()}`,handle:choice.handle,lastData:data,savedAt:saved.exportedAt,loadFile:reload});
+      await remember({id:globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random()}`,handle:choice.handle,lastData:data,savedAt:saved.exportedAt,loadFile:reload,selectedDevice:reload?device:undefined});
       pending=null;priorChoice=null;dirty=!reload&&stamp!==revision;setPhase(reload?'restarting':dirty?'pending':'ready');if(dirty)scheduleSave();return reload;
     });
   }

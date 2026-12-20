@@ -6,7 +6,8 @@ export function createRecordBackup({storage,version,dialog,content,dialogHeader,
   const dateLabel = value => Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '날짜 확인 필요';
   const summary = data => {
     const s=summarizeRecords(data);
-    return `학습 ${s.days}일 · ${s.xp} XP · 스탬프 ${s.stamps}개 · 구매 ${s.purchases}개${s.drafts?` · 이어하기 ${s.drafts}개`:''}`;
+    const drafts=s.drafts+s.lessonDrafts;
+    return `학습 ${s.days}일 · ${s.xp} XP · 저장 표현 ${s.favorites}개 · 스탬프 ${s.stamps}개 · 구매 ${s.purchases}개${drafts?` · 이어하기 ${drafts}개`:''}`;
   };
   function active() {return dialog.open && dialog.dataset.view==='backup';}
   function automaticPanel() {
@@ -20,7 +21,10 @@ export function createRecordBackup({storage,version,dialog,content,dialogHeader,
   }
   function autoPreview() {
     const choice=autoFile?.preview();if(!choice)return;
-    content.querySelector('#auto-file-preview').innerHTML=`<section class="backup-confirm" tabindex="-1"><h3>자동 백업 파일 연결</h3><p><b>${escape(choice.handle.name)}</b></p>${choice.file.backup?`<p>파일 기록: ${escape(summary(choice.file.backup.data))}<br>${escape(dateLabel(choice.file.backup.exportedAt))}</p>`:'<p>새 파일이에요. 현재 기록부터 자동으로 보관해요.</p>'}<p>현재 기기: ${escape(summary(choice.device))}</p><p>${choice.file.backup?'파일 기록으로 시작하면 현재 기기 기록을 보관한 뒤 앱을 다시 열어 불러와요. 현재 기록으로 시작하면 파일 안에 이전 기록을 남기고 현재 내용을 저장해요.':'이 파일 하나에 계속 저장해요. 새 백업 파일을 매번 만들지 않아요.'}</p><div class="backup-actions">${choice.file.backup?'<button class="primary-button" type="button" data-action="auto-use-file">파일 기록으로 시작</button>':''}<button class="${choice.file.backup?'secondary':'primary'}-button" type="button" data-action="auto-use-device">${choice.file.backup?'현재 기록으로 시작':'이 파일로 자동 백업 시작'}</button><button class="text-link" type="button" data-action="auto-cancel">취소</button></div></section>`;
+    const differences=choice.file.backup && RECORD_KEYS.filter(key=>choice.file.backup.data[key]!==choice.device[key]);
+    const comparison=differences?.length?`<p>서로 다른 항목 · ${differences.map(key=>RECORD_LABELS[key]).join(', ')}</p>`:'';
+    const protectedDevice=storage.issue();
+    content.querySelector('#auto-file-preview').innerHTML=`<section class="backup-confirm" tabindex="-1"><h3>자동 백업 파일 연결</h3><p><b>${escape(choice.handle.name)}</b></p>${choice.file.backup?`<p>파일 기록: ${escape(summary(choice.file.backup.data))}<br>${escape(dateLabel(choice.file.backup.exportedAt))}</p>`:'<p>새 파일이에요. 현재 기록부터 자동으로 보관해요.</p>'}<p>현재 기기: ${escape(summary(choice.device))}</p>${comparison}<p>${choice.file.backup?'파일 기록으로 시작하면 현재 기기 기록을 보관한 뒤 앱을 다시 열어 불러와요. 두 기록을 합치지 않으니 필요한 기기 기록은 먼저 파일로 따로 저장해 주세요.':'이 파일 하나에 계속 저장해요. 새 백업 파일을 매번 만들지 않아요.'}</p><div class="backup-actions">${choice.file.backup?'<button class="primary-button" type="button" data-action="auto-use-file">파일 기록으로 시작</button>':''}<button class="${choice.file.backup?'secondary':'primary'}-button" type="button" data-action="auto-use-device" ${protectedDevice?'disabled':''}>${choice.file.backup?'현재 기록으로 시작':'이 파일로 자동 백업 시작'}</button><button class="text-link" type="button" data-action="auto-cancel">취소</button></div></section>`;
     const panel=content.querySelector('#auto-file-preview .backup-confirm');panel.focus({preventScroll:true});panel.scrollIntoView?.({block:'nearest'});
   }
   autoFile?.onChange(()=>{if(active()){const panel=content.querySelector('#auto-file-panel');if(panel)panel.innerHTML=automaticPanel();}});
@@ -74,6 +78,7 @@ export function createRecordBackup({storage,version,dialog,content,dialogHeader,
       ...RECORD_KEYS.map(key=>`${RECORD_LABELS[key]}: ${status.statuses[key]}`),
       summary(status.data),`기억한 문항 ${status.summary.cards}개 / 기초 완료 ${status.summary.lessons}개 / 저장 표현 ${status.summary.favorites}개 / 문법 열람 ${status.summary.grammar}개`,
       `보관본: ${status.backups.length}개 / 자동 보관 오류: ${status.backupProblem?'있음':'없음'}`,
+      ...status.backups.map(entry=>`${entry.label} · ${entry.at} · ${summary(entry.data)} · ${entry.restorable?'복원 가능':'원본 확인 필요'}`),
       `자동 파일: ${autoFile?.state().phase||'없음'} / 최근 저장: ${autoFile?.state().savedAt||'없음'}`].join('\n');
   }
   content.addEventListener('click',async event=>{
