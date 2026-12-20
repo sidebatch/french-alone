@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.27.2 — 2026-12-20
+
+- Remove the routine autosave label and its empty space below the home start button. Keep draft saving, in-lesson feedback, linked file status and storage warnings.
+
 ## 1.27.1 — 2026-12-20
 
 - Give every certificate image download its own filename using the study date, local save time and a random suffix. Keep the share filename and PNG content unchanged.

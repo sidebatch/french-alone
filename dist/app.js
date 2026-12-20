@@ -15,7 +15,7 @@ import { createRecordStorage } from './record-storage.js';
 import { createRecordBackup } from './record-backup.js';
 import { browserAutoFile } from './record-autofile.js';
 
-const APP_VERSION = '1.27.1';
+const APP_VERSION = '1.27.2';
 const $ = selector => document.querySelector(selector);
 const icon = (name, cls='') => `<svg aria-hidden="true" class="${cls}"><use href="#i-${name}"/></svg>`;
 const escape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -53,7 +53,8 @@ function saveError() {storageWarning=true;toast(storage.issue()?.message||'기�
 function updateStorageNotice() {
   document.querySelector('#storage-notice')?.remove();
   const issue=storage.issue(),file=autoFile.state(),attention=['permission','conflict','error','paused'].includes(file.phase);
-  const label=$('.home-play-meta > span');if(label)label.textContent=issue?'저장 중단':file.connected?(file.phase==='ready'?'기기·파일 저장됨':attention?'기기 저장 · 백업 확인':'파일 저장 중'):'자동 저장';
+  const label=$('.home-play-meta');
+  if(label)label.textContent=issue?'저장 중단':file.connected?(file.phase==='ready'?'기기·파일 저장됨':attention?'기기 저장 · 백업 확인':'파일 저장 중'):'';
   if(!issue&&!storage.backupWarning()&&!attention)return;
   $('#main').insertAdjacentHTML('afterbegin',`<aside id="storage-notice" class="storage-notice" role="status"><p>${escape(issue?.message||(attention?file.message:'자동 보관본을 읽거나 저장하지 못했어요. 남은 기록을 백업 파일로 보관해 주세요.'))}</p><button class="secondary-button" data-action="backup-open">기록 확인·백업</button></aside>`);
   if(issue)document.querySelectorAll('.autosave-label').forEach(label=>{label.textContent='저장 중단';});
@@ -98,7 +99,7 @@ function renderHome() {
     '<div class="home-highlights"><div class="home-lesson-actions">'+
     '<div class="home-mission"><h2>'+mission+'</h2></div>'+
     '<button class="primary-button home-play" data-action="'+(resume?'practice-resume':'practice-light')+'">'+(resume?(resume.remaining?'이어서 풀기':'한 판 마무리'):'3문제 시작')+icon('arrow')+'</button>'+
-    '<div class="home-play-meta"><span>'+(storage.issue()?'저장 중단':'자동 저장')+'</span></div>'+(basicResume?'<button class="home-basic-resume text-link" data-action="lesson" data-id="'+basicResume.id+'">'+icon('book')+'<span>'+escape(basicResume.subtitle)+' 이어하기</span>'+icon('chevron')+'</button>':'')+'</div>'+roomMarkup+'</div></section>'+
+    '<div class="home-play-meta"></div>'+(basicResume?'<button class="home-basic-resume text-link" data-action="lesson" data-id="'+basicResume.id+'">'+icon('book')+'<span>'+escape(basicResume.subtitle)+' 이어하기</span>'+icon('chevron')+'</button>':'')+'</div>'+roomMarkup+'</div></section>'+
     '<aside class="play-home-side">'+room.renderSummary()+
     '<section class="side-card goal-card home-week"><div class="goal-heading"><h2>이번 주의 발자국</h2><a class="text-link" href="#progress">기록 보기'+icon('chevron')+'</a></div><div class="goal-days">'+weekDates().map((d,i)=>'<div class="day '+(today(d)===today()?'today ':'')+(state.activity[today(d)]?'done':'')+'" aria-label="'+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+(state.activity[today(d)]?'학습 완료':'학습 기록 없음')+'">'+WEEKDAYS[i]+'<span>'+(state.activity[today(d)]?icon('check'):d.getDate())+'</span></div>').join('')+'</div>'+(state.activity[today()]?'<button class="home-record-link" data-action="record-open">'+icon('sparkles')+'오늘 학습 인증</button>':'')+'</section></aside></div>'+
     '<nav class="home-destinations" aria-label="다른 학습"><a href="#lessons" data-action="open-practice"><span>'+icon('book')+'</span><div><b>코스 골라보기</b><small>' + practicePacks.length + '개 코스 · ' + practiceQuestions.length + '문제</small></div>'+icon('chevron')+'</a><a href="#vocabulary" data-action="open-saved"><span>'+icon('cards')+'</span><div><b>나의 단어장</b><small>저장한 표현 '+state.favorites.length+'개</small></div>'+icon('chevron')+'</a><a href="#lessons" data-action="open-basics"><span>'+icon('sun')+'</span><div><b>기초 표현</b><small>짧게 익히는 한마디</small></div>'+icon('chevron')+'</a></nav>';

@@ -610,7 +610,7 @@ test('home separates the daily goal from round length and counts only unanswered
   assert.equal(f.$('.stamp-label').textContent,'오늘 목표 0/3문제');
   assert.equal(f.$('.home-play').textContent,'3문제 시작');
   assert.equal(document.querySelectorAll('.home-lesson-actions button').length,1);
-  assert.doesNotMatch(f.$('.home-lesson-actions').textContent,/5문제|3문제만 풀기/);
+  assert.doesNotMatch(f.$('.home-lesson-actions').textContent,/5문제|3문제만 풀기|자동 저장/);
   f.click('.home-play');f.choose('veux');f.click('#study-dialog [data-action="close"]');
   assert.equal(f.$('.home-play').textContent,'이어서 풀기');
   assert.equal(f.$('.home-mission').textContent,'이번 판에 2문제 남았어요');
@@ -648,5 +648,6 @@ test('grammar hint protects the sentence and audio until the user explicitly rev
   assert.equal(f.saved().runs[0].correct,2);
   f.click('[data-action="practice-close"]');
   assert.equal(f.$('.stamp-label').textContent,'오늘 목표 3/3문제');
+  assert.doesNotMatch(f.$('.home-lesson-actions').textContent,/자동 저장/);
   assert.deepEqual(f.errors,[]);
 });

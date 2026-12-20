@@ -13,11 +13,10 @@
 .lou-avatar>img { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; user-select:none; }
 
 .hero.play-home-hero { container-type:inline-size; }
-.home-highlights { display:grid; gap:6px; margin-top:8px; }
+.home-highlights { display:grid; gap:16px; margin-top:8px; }
 .home-lesson-actions { min-width:0; }
 .hero .home-lesson-actions .home-mission { margin:4px 0 10px; }
 .home-lesson-actions .home-mission p { text-align:center; }
-.home-lesson-actions .home-play-meta { margin-top:2px; }
 .home-room-view { display:grid; width:min(100%,380px); align-self:center; gap:5px; margin:auto; }
 .room-entry-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:6px; }
 .room-entry-actions button { display:inline-flex; align-items:center; justify-content:center; gap:5px; color:#466443; background:#fffdf5; border:1px solid #d6e0cf; border-radius:13px; padding:6px 13px; font-size:12px; min-height:40px; }
