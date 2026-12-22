@@ -32,10 +32,40 @@ test('daily choice keeps the sentence blank through a hint and resume until the 
   assert.ok(!resumed.$('#study-dialog').textContent.includes(q.full));
   resumed.click('[data-action="practice-hint"]');
   assert.equal(resumed.$('.practice-cue').textContent,q.full);
+  assert.equal(resumed.$('.answer-success'),null,'showing an answer must not celebrate a correct submission');
+  assert.equal(resumed.$('.game-body.is-correct'),null);
   resumed.click('[data-action="practice-next"]');
   const result=JSON.parse(resumed.dom.window.localStorage.getItem(PRACTICE_DRAFT_KEY)).sessions.light.results[0];
   assert.equal(result.correct,false);
   assert.equal(result.needsReview,true);
+});
+
+test('muted practice keeps a clear verdict through explanation and resume without replaying the celebration',async()=>{
+  const f=await setup();
+  f.click('.header-settings');
+  const sound=f.$('#feedback-sounds');
+  sound.checked=false;
+  sound.dispatchEvent(new f.dom.window.Event('change',{bubbles:true}));
+  f.click('#study-dialog [data-action="close"]');
+  f.click('[data-action="practice-light"]');
+  f.choose('veux');
+  const banner=f.$('.game-footer.just-answered .answer-success');
+  assert.match(banner.textContent,/정답이에요/);
+  assert.ok(f.$('.game-body.is-correct .choice.correct'));
+  assert.equal(document.activeElement.getAttribute('aria-describedby'),'success-message');
+  f.click('[data-action="practice-why"]');
+  assert.equal(f.$('.answer-success'),banner);
+  f.click('#study-dialog [data-action="close"]');
+  const resumed=await setup(undefined,JSON.parse(f.dom.window.localStorage.getItem(PRACTICE_DRAFT_KEY)));
+  resumed.click('[data-action="practice-resume"]');
+  assert.ok(resumed.$('.answer-success'));
+  assert.equal(resumed.$('.just-answered'),null);
+  resumed.click('[data-action="practice-next"]');
+  assert.equal(resumed.$('.answer-success'),null);
+  resumed.type('veu');
+  assert.equal(resumed.$('.answer-success'),null);
+  resumed.type('veux');
+  assert.match(resumed.$('.answer-success').textContent,/이번엔 정답/);
 });
 
 test('Lou recognizes a natural order, preserves it on resume and gives credit only for the requested form',async()=>{
@@ -75,6 +105,8 @@ test('a learner can place the time after the action with the supplied word tiles
   f.click('[data-action="practice-check"]');
   assert.ok(f.$('[data-action="practice-next"]'));
   assert.match(f.$('.feedback-message').textContent,/lisais/);
+  assert.ok(f.$('.game-body.is-correct .tile-answer'));
+  assert.match(f.$('.answer-success').textContent,/4개 연속 정답/);
 });
 async function setup(initialPractice,initialDrafts,initialGrammar) {
   const html=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');

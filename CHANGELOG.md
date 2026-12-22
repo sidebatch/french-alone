@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.27.6
+
+- Balance the prompt and choices across screen heights. Show a visible check and a persistent success message with Lou when learners answer correctly, even with audio off.
+
 ## 1.27.5
 
 - Show daily learning details in a dialog when a study date is selected.

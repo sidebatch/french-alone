@@ -162,3 +162,93 @@
 .apply-source{border-top:1px solid #e4dfc8;padding-top:12px;margin:12px 0;font-size:13px;line-height:1.65;color:#4a624b;overflow-wrap:anywhere}
 .apply-source strong{margin-right:6px}
 .apply-source [lang="fr"]{font-size:16px}
+
+/* Keep the result next to the advance button even when the answer scrolls. */
+#study-dialog[data-view] .dialog-footer:has(.answer-success),
+#study-dialog[data-view] .basic-quiz:has(.answer-reveal.is-correct) + .dialog-footer {
+  background:#e1f4e6;
+  border-top:1px solid #b2d9bf;
+}
+.answer-success {
+  display:flex; align-items:center; gap:10px; min-height:64px; margin-bottom:8px;
+  color:#145735; font-size:clamp(18px,5.3vw,22px); line-height:1.3; letter-spacing:-.035em;
+  word-break:keep-all;
+}
+.answer-success .success-check {
+  flex:none; width:34px; height:34px; padding:5px; border-radius:50%;
+  background:#198153; color:white; stroke-width:3.2;
+}
+.success-lou { position:relative; margin-left:auto; width:78px; flex:none; }
+.success-lou .mascot { position:absolute; bottom:-34px; width:78px; animation:none; }
+.success-lou::before,.success-lou::after {
+  content:""; position:absolute; width:15px; height:19px; left:-4px; top:-21px;
+  background:#de9324; clip-path:polygon(50% 0,63% 36%,100% 50%,63% 63%,50% 100%,36% 63%,0 50%,36% 36%);
+}
+.success-lou::after { width:10px; height:13px; left:auto; right:1px; top:-9px; }
+#study-dialog .game-footer:has(.answer-success) .why-button { background:#fffefa; color:#21583e; }
+#study-dialog .game-footer:has(.answer-success) .primary-button { background:#216745; }
+#study-dialog .is-correct .practice-input,
+#study-dialog .is-correct .tile-answer {
+  background:#e2f4e3; border:2px solid #56a676; color:#174f34; -webkit-text-fill-color:#174f34;
+  box-shadow:0 3px 0 #bedfc8;
+}
+.game-body.is-correct :is(.accent-toggle,#typing-help,.tile-pool,.tile-tools) { display:none }
+.game-body.is-correct .entry-line form { position:relative }
+.game-body.is-correct :is(.tile-answer,.choice.correct),
+.basic-quiz:has(.answer-reveal.is-correct) .choice.correct { position:relative }
+.game-body.is-correct :is(.tile-answer,.choice.correct,.entry-line form)::after,
+.basic-quiz:has(.answer-reveal.is-correct) .choice.correct::after {
+  content:""; position:absolute; top:-8px; right:-5px; width:23px; height:23px;
+  border-radius:50%; background:#198153 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l4 4 10-10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat;
+  box-shadow:0 0 0 2px #fffefa; pointer-events:none;
+}
+#study-dialog .answer-reveal.is-correct strong { font-size:18px; color:#145735 }
+#study-dialog.compact-study .answer-success { min-height:34px; margin:0 0 4px; font-size:17px }
+#study-dialog.compact-study .success-check { width:26px; height:26px; padding:3px }
+#study-dialog.compact-study .success-lou { display:none }
+@media(prefers-reduced-motion:no-preference) {
+  .just-answered .success-check { animation:answer-check .38s ease-out }
+  .just-answered .success-lou .mascot { animation:lou-pop .5s ease-out }
+  .just-answered .success-lou::before,.just-answered .success-lou::after { animation:answer-check .5s ease-out }
+}
+@keyframes answer-check {
+  0% { transform:scale(.45) rotate(-15deg) }
+  60% { transform:scale(1.18) rotate(5deg) }
+  100% { transform:scale(1) }
+}
+
+/* Balance a short question within the real dialog height, including after the keyboard opens. */
+#study-dialog[data-view="practice"] #dialog-content { container:study / size }
+@container study (min-height:560px) {
+  .game-body .practice-question { flex:1 0 auto; display:flex; flex-direction:column }
+  .game-body .practice-question > * { flex-shrink:0 }
+  .game-body #question-notes { margin-block:auto; text-align:center }
+  .game-body .practice-goal { justify-content:center; text-align:left; gap:10px }
+  .game-body .practice-goal > .mascot { width:clamp(56px,10cqh,88px); height:auto }
+  .game-body .practice-goal p { padding:10px 14px; font-size:14px; text-wrap:balance; border-radius:18px 18px 18px 4px }
+  .game-body .practice-goal strong { font-size:12px; margin-bottom:4px }
+  .game-body .question-copy { text-align:center; padding:16px 0 24px; margin-bottom:auto; text-wrap:balance }
+  .game-body .practice-prompt { font-size:clamp(23px,3.4cqh,29px); word-break:keep-all; overflow-wrap:anywhere }
+  .game-body .practice-cue { font-size:clamp(26px,4cqh,34px); margin-top:12px }
+  .game-body .practice-question::after { content:""; margin-top:auto }
+  /* Reserve room for the verdict, but yield it when the question needs to scroll. */
+  .game-body:not(.is-correct) .practice-question:has(.short-options):has(.feedback-strip[hidden])::after {
+    flex:0 1 74px; height:0
+  }
+  .game-body .answer-zone:has(.short-options) {
+    container:choices / size; flex:1 0 68px; max-height:220px;
+    display:grid; align-items:center;
+  }
+  .game-body .practice-options.short-options { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .game-body .short-options .choice { padding-inline:5px; overflow-wrap:anywhere }
+}
+@container study (560px <= height < 680px) {
+  .game-body .question-copy { padding:8px 0 16px }
+  .game-body .practice-goal p { padding:7px 10px; font-size:13px }
+}
+@container choices (min-height:214px) {
+  .game-body .practice-options.short-options { grid-template-columns:1fr }
+}
+@container choices (height < 214px) and (max-width:340px) {
+  .game-body .short-options .choice { font-size:18px }
+}

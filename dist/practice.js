@@ -116,18 +116,26 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
   }
   function choicesHTML(q) {
     if(session.choicesFor!==q.id){session.choicesFor=q.id;session.choices=shuffle(q.choices||[]);}
-    return '<div class="practice-options'+(session.choices.every(choice=>choice.length<=16)?' short-options':'')+'">'+session.choices.map(choice=>'<button class="choice" data-action="practice-choice" data-value="'+escape(choice)+'">'+escape(choice)+'</button>').join('')+'</div>';
+    return '<div class="practice-options'+(session.choices.length===3&&session.choices.every(choice=>choice.length<=7)?' short-options':'')+'">'+session.choices.map(choice=>'<button class="choice" data-action="practice-choice" data-value="'+escape(choice)+'">'+escape(choice)+'</button>').join('')+'</div>';
   }
   function feedbackText() {
     if(session.status==='revealed')return '확인했어요. 다음에 다시 떠올려봐요.';
     if(session.status==='alternative')return session.message || alternativeFeedback(active(),answerValue());
     if(session.status==='correct' && active().id==='past-background-4')return '맞아요! lisais가 그때 하던 일을 나타내요. 시간 표현은 문장 앞이나 뒤에 올 수 있어요.';
     if(session.status==='correct' && !active().cue && normalizeAnswer(answerValue())!==normalizeAnswer(active().answer))return '맞아요! 이렇게 말해도 뜻이 잘 전달돼요.';
-    if(session.status==='correct')return combo()>=3?combo()+'개 연속 정답!':session.hadError?'이번엔 해냈어요!':session.hints?'잘 완성했어요!':'좋아요, 정답!';
+    if(session.status==='correct')return '';
     if(session.supported&&session.status!=='correct')return '카드로 한 번 만들어볼까요?';
     if(session.message)return session.message;
     if(session.hints)return active().hint;
     return active().kind==='choice'?'맞는 말을 골라요.':tileMode()?'카드를 눌러 문장을 만들어요.':'떠오르는 답을 써보세요.';
+  }
+  function successBanner() {
+    const count=combo();
+    const message=count>=3?count+'개 연속 정답!':session.hadError?'이번엔 정답이에요!':'정답이에요!';
+    return `<div class="answer-success">
+      ${icon('check','success-check')}<strong id="success-message">${message}</strong>
+      <span class="success-lou" aria-hidden="true">${renderMascot(count>=3?'complete':'correct')}</span>
+    </div>`;
   }
   function renderFooter() {
     const q=active(),finished=done(),choice=q.kind==='choice'&&!session.supported;
@@ -135,9 +143,9 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
       ? `<button class="why-button" data-action="practice-why" aria-expanded="${Boolean(session.explain)}" aria-controls="practice-explanation">${finished?(session.explain?'해설 닫기':'해설 보기'):(session.explain?'힌트 닫기':'문법 힌트')}</button>`:'';
     const hint=finished?'':`<button class="text-link footer-hint" data-action="practice-hint">${session.hints?'정답 보기':'힌트'}</button>`;
     let primary='';
-    if(finished)primary=`<button class="primary-button" data-action="practice-next">${session.index===session.deck.length-1?'한 판 마치기':'다음'}${icon('arrow')}</button>`;
+    if(finished)primary=`<button class="primary-button" data-action="practice-next" ${session.status==='correct'?'aria-describedby="success-message"':''}>${session.index===session.deck.length-1?'한 판 마치기':'다음'}${icon('arrow')}</button>`;
     else if(!choice)primary=`<button class="primary-button" ${tileMode()?'data-action="practice-check"':'type="submit" form="practice-form"'} ${(tileMode()?session.selected.length!==session.tiles.length:!session.draft.trim())?'disabled':''}>${session.status==='wrong'?'다시 확인':'확인'}${icon('check')}</button>`;
-    return `<div class="footer-action">${why}${hint}${primary}</div>`;
+    return why+hint+primary;
   }
   function render({tilesChanged=false,focusAction=null,focusIndex=null,checked=false}={}) {
     if(!session)return;
@@ -153,13 +161,22 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
       content.innerHTML=dialogHeader(session.title,1,(session.index+1)+' / '+session.deck.length,!saveFailed)+
         `<div class="dialog-body practice-body game-body" data-practice-question="${q.id}">
           <div class="exercise-heading"><span class="exercise-mode">${modeLabel(q)}</span><span class="exercise-stage">${isApplication(session.packId)?'같은 규칙으로':q.transfer?'새 문장 도전':q.phase}</span><button class="notes-toggle" data-action="practice-notes" aria-expanded="false" aria-controls="question-notes">${glossary?'표현·단어':'연습할 표현'}</button></div>
-          <div class="practice-question"><div class="question-copy">${context}<h3 class="practice-prompt">${escape(q.ko)}</h3><div id="question-notes">${goal}${glossary}</div>${q.cue?'<p class="practice-cue" lang="fr"></p>':''}</div>
+          <div class="practice-question"><div id="question-notes">${goal}${glossary}</div>
+          <div class="question-copy">${context}<h3 class="practice-prompt">${escape(q.ko)}</h3>${q.cue?'<p class="practice-cue" lang="fr"></p>':''}</div>
           <div class="answer-zone" id="practice-answer">${interaction}</div><div class="feedback-strip" id="practice-feedback" hidden><p class="feedback-message" id="practice-message" role="status"></p><div id="word-feedback"></div></div></div>
           <section id="practice-explanation" class="explanation-sheet" tabindex="-1" aria-label="문제 해설" hidden></section></div>
-          <div class="dialog-footer practice-footer game-footer"></div>`;
+          <div class="dialog-footer practice-footer game-footer"><div class="footer-action"></div></div>`;
       session.renderKey=key;focusDialog();
     } else if(tileMode()&&(tilesChanged||finished))content.querySelector('#practice-answer').innerHTML=tilesHTML();
-    content.querySelector('.practice-footer').innerHTML=renderFooter();
+    const correct=session.status==='correct';
+    const actions=content.querySelector('.footer-action');
+    // Keep the banner in place when toggling the explanation.
+    if(correct&&!content.querySelector('.answer-success')){
+      actions.insertAdjacentHTML('beforebegin',successBanner());
+      content.querySelector('.game-body').classList.add('is-correct');
+      if(checked)actions.parentElement.classList.add('just-answered');
+    }
+    actions.innerHTML=renderFooter();
     const percent=(session.index+(finished?1:0))/session.deck.length*100;
     const track=content.querySelector('.dialog-progress');track.setAttribute('aria-valuenow',Math.round(percent));track.firstElementChild.style.width=percent+'%';
     const cue=content.querySelector('.practice-cue');if(cue)cue.innerHTML=escape(q.cue).replace('___','<span class="blank-space '+(finished?'is-filled':'')+'">'+(finished?escape(q.answer):'···')+'</span>');
@@ -180,8 +197,9 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
     const feedback=content.querySelector('#practice-feedback');
     const color={correct:'success',wrong:'retry',revealed:'revealed',alternative:'alternative'}[session.status]||'neutral';
     feedback.className='feedback-strip '+color;
-    feedback.hidden=session.status==='idle'&&!session.hints;
-    feedback.querySelector('.feedback-message').textContent=feedback.hidden?'':feedbackText();
+    const message=session.status==='idle'&&!session.hints?'':feedbackText();
+    feedback.hidden=!message;
+    feedback.querySelector('.feedback-message').textContent=message;
     if(input){
       if(session.status==='wrong')input.setAttribute('aria-errormessage','practice-feedback');
       else input.removeAttribute('aria-errormessage');
@@ -199,7 +217,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
     stash();
     if(finished&&(checked||rebuild))content.querySelector('[data-action="practice-next"]')?.focus({preventScroll:true});
     else if(checked&&input)input.focus({preventScroll:true});
-    if(checked&&!feedback.hidden)showPracticeAnswer(body);
+    if(checked&&(correct||!feedback.hidden))showPracticeAnswer(body);
     if(focusAction)content.querySelector('[data-action="'+focusAction+'"]'+(focusIndex!==null?'[data-index="'+focusIndex+'"]':''))?.focus({preventScroll:true});
     session.justPlaced=null;
   }
