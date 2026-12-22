@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.27.8 — 2026-12-22
+
+- Correct the meta description to 25 courses, show a notice asking learners to enable JavaScript when scripting is off, and align the package tagline with "하루 한 판".
+
 ## 1.27.7 — 2026-12-22
 
 - Reuse the reserved feedback space for hints and retries so short choices stay in place after a wrong answer.
