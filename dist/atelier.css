@@ -71,3 +71,65 @@
   .look-rack { gap:4px; }
   .is-fitting-zoomed .fitting-mirror { width:50svh; height:50svh; }
 }
+
+/* ——— Control unification (v1.28.0) ———
+   One language for every control, applied last so all screens agree:
+   primary = dark-green filled pill, secondary = white pill with one
+   border, icon buttons share one size/radius/background, chips and
+   filters share one shape, and "selected" always means the dark-green
+   fill with white text. Tokens live in style.css :root (--ctl-*). */
+.primary-button,#room-dialog .primary-button{background:var(--green);color:#fff;border:1px solid var(--green);border-radius:var(--ctl-radius);min-height:var(--ctl-h);padding:12px 20px;font-size:var(--ctl-font);box-shadow:var(--ctl-shadow)}
+.primary-button:hover{background:#2b4636}
+.hero .primary-button{border-radius:var(--ctl-radius);box-shadow:var(--ctl-shadow)}
+.hero .primary-button.home-play{border-radius:var(--ctl-radius);box-shadow:var(--ctl-shadow)}
+#study-dialog .dialog-footer .primary-button,#study-dialog .dialog-footer .secondary-button{border-radius:var(--ctl-radius)}
+#study-dialog .result-actions .primary-button{border-radius:var(--ctl-radius)}
+.day-popup .record-detail>.primary-button{box-shadow:var(--ctl-shadow)}
+.secondary-button,#room-dialog .secondary-button{background:#fff;color:var(--green);border:1px solid var(--ctl-border);border-radius:var(--ctl-radius);min-height:var(--ctl-h);padding:12px 20px;font-size:var(--ctl-font);box-shadow:none}
+.secondary-button:hover{background:#eef2e7}
+.danger-button{border-radius:var(--ctl-radius);min-height:var(--ctl-h-sm);padding:10px 18px;font-size:13px}
+.apply-button{border-radius:var(--ctl-radius)}
+.icon-button,.grammar-header .icon-button,.calendar-controls .icon-button,.record-dialog-header .icon-button,.room-dialog-header .icon-button,.selection-line .icon-button{width:var(--ctl-icon);height:var(--ctl-icon);min-height:var(--ctl-icon);border-radius:var(--ctl-radius-sm);background:#eef3e6;border:1px solid var(--ctl-border);color:var(--green);box-shadow:none}
+.day-header .icon-button{background:#eef3e6;border:1px solid var(--ctl-border)}
+.pwa-dialog-header .icon-button{background:#eef3e6;border:1px solid var(--ctl-border)}
+.phrase-actions .icon-button{width:40px;height:40px;border-radius:12px;background:#eef3e6;border:1px solid var(--ctl-border);color:var(--green)}
+.topbar .pwa-install-button{border-radius:var(--ctl-radius);background:#eef3e6;border:1px solid var(--ctl-border);box-shadow:none}
+.pwa-update button{border-radius:var(--ctl-radius);background:var(--green);border:1px solid var(--green)}
+.filter-button,.grammar-filters .filter-button,.curriculum-filters .filter-button{background:#fff;color:#5c6e52;border:1px solid var(--ctl-border);border-radius:var(--ctl-radius);min-height:var(--ctl-h-sm);padding:9px 16px;font-size:13px;box-shadow:none}
+.filter-button.active,.filter-button[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
+.course-status-filters button{background:#fff;color:#5c6e52;border:1px solid var(--ctl-border);border-radius:var(--ctl-radius);min-height:var(--ctl-h-sm);padding:9px 16px;font-size:13px}
+.course-status-filters button[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
+.practice-level-picker button{border:1px solid var(--ctl-border);border-radius:var(--ctl-radius);background:#fff;color:#5c6e52;min-height:var(--ctl-h-sm)}
+.practice-level-picker button[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green);box-shadow:none}
+.learning-tabs{border-radius:18px}
+.learning-tabs button{border-radius:var(--ctl-radius)}
+.learning-tabs button[aria-pressed="true"]{background:var(--green);color:#fff;box-shadow:none}
+.learning-tabs button[aria-pressed="true"] span{color:#dfe9d8}
+.room-categories button{border:1px solid var(--ctl-border);border-radius:var(--ctl-radius);background:#fff;color:#5c6e52;min-height:40px}
+.room-categories button[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
+.wardrobe-poses button,.room-object-actions button,.room-swatches button{border:1px solid var(--ctl-border);border-radius:var(--ctl-radius-sm);background:#fff;color:var(--green)}
+.wardrobe-poses button[aria-pressed="true"],.room-swatches button[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
+.room-tabs button{border-radius:var(--ctl-radius)}
+.room-tabs button[aria-pressed="true"]{background:var(--green);color:#fff}
+.room-tabs button[aria-pressed="true"]::after{display:none}
+.owned-filter{border:1px solid var(--ctl-border);border-radius:var(--ctl-radius);background:#fff;color:#5c6e52;min-height:36px;padding:6px 12px}
+.owned-filter[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
+#room-dialog .owned-filter[aria-pressed="true"] svg{background:transparent;color:#fff;border-color:#fff}
+.room-pager button{width:40px;height:40px;border:1px solid var(--ctl-border);border-radius:12px;background:#fff;color:var(--green)}
+.room-preview-actions button,.room-discard-prompt button,.fitting-current .room-preview-actions button{border-radius:var(--ctl-radius);min-height:var(--ctl-h-sm)}
+.room-preview-actions .secondary-button[aria-pressed="true"]{background:var(--green)!important;color:#fff;border-color:var(--green)}
+.room-entry-actions button{background:#fff;color:var(--green);border:1px solid var(--ctl-border);border-radius:var(--ctl-radius);min-height:var(--ctl-h-sm);box-shadow:none}
+.room-inventory-empty button{background:var(--green);color:#fff;border:1px solid var(--green);border-radius:var(--ctl-radius);min-height:var(--ctl-h-sm);box-shadow:var(--ctl-shadow)}
+.sound-button,.phrase-actions .sound-button,.study-controls .sound-button,.topic-review .sound-button{background:#fff;color:var(--green);border:1px solid var(--ctl-border);border-radius:var(--ctl-radius);min-height:var(--ctl-h-sm);font-size:12px;box-shadow:none}
+.sound-previews button{border:1px solid var(--ctl-border);border-radius:var(--ctl-radius);background:#fff;color:var(--green)}
+.accent-toggle{background:#fff;color:var(--green);border:1px solid var(--ctl-border);border-radius:var(--ctl-radius);min-height:var(--ctl-h-sm)}
+#study-dialog.compact-study .notes-toggle,.notes-toggle{background:#fff;color:var(--green);border:1px solid var(--ctl-border);border-radius:var(--ctl-radius);min-height:36px;padding:6px 12px;font-size:12px}
+.game-footer .why-button{background:#fff;color:var(--green);border:1px solid var(--ctl-border);border-radius:var(--ctl-radius);min-height:var(--ctl-h-sm);padding:8px 14px}
+.text-link{font-size:12px;min-height:var(--ctl-h-sm);padding:8px 10px;border-radius:12px;color:#58724a;text-decoration:none}
+.calendar-controls .text-link,.backup-copy-actions .text-link{background:#fff;border:1px solid var(--ctl-border);border-radius:var(--ctl-radius);padding:8px 14px;color:var(--green);font-weight:600}
+.record-export-actions button{background:#fff;color:var(--green);border:1px solid var(--ctl-border);border-radius:var(--ctl-radius);min-height:var(--ctl-h);padding:12px 18px;font-size:13px}
+.storage-notice button{border-radius:var(--ctl-radius)}
+.settings-option input[role="switch"]{width:40px;height:24px}
+.settings-option input[role="switch"]:before{width:18px;height:18px;left:2px;top:2px}
+.settings-option input[role="switch"]:checked:before{transform:translateX(16px)}
+#study-dialog .dialog-header .icon-button,.grammar-header .icon-button{width:var(--ctl-icon);height:var(--ctl-icon)}

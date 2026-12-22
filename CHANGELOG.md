@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.28.0 — 2026-12-22
+
+- Unify controls across every screen (interface pass 1): one dark-green filled pill for primary actions, one white pill for secondary actions, one icon-button size, radius and background, one chip/filter shape, and a single selected state (dark-green fill with white text) for filters, segmented controls, level picker, room tabs and categories. Remove the raised 3D shadow from the home play button, promote real actions that were plain text links (calendar "today", backup file save) to button shape, and shrink the settings switches to sit in proportion with their rows. Shared control tokens now live in one place (`--ctl-*`).
+
 ## 1.27.8 — 2026-12-22
 
 - Correct the meta description to 25 courses, show a notice asking learners to enable JavaScript when scripting is off, and align the package tagline with "하루 한 판".
