@@ -2,6 +2,11 @@ import { today } from './core.js';
 import { WEEKDAYS, isRecordDate, monthDates, shiftMonth, monthSummary, recordSummary } from './records-core.js';
 import { makeRecordCard } from './record-card.js';
 
+const paw = filled => `<svg class="calendar-paw" viewBox="0 0 24 24" aria-hidden="true" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor">
+  <ellipse cx="3.5" cy="10" rx="2" ry="2.8"/><ellipse cx="9" cy="5" rx="2.1" ry="3"/>
+  <ellipse cx="15" cy="5" rx="2.1" ry="3"/><ellipse cx="20.5" cy="10" rx="2" ry="2.8"/>
+  <path d="M5 18C5 15 9 10.5 12 10.5S19 15 19 18C19 23 14 20.5 12 20.5S5 23 5 18Z"/>
+</svg>`;
 const dateLabel = date => new Date(`${date}T12:00:00`).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
 export function createRecords({ getRecords, getRoom = () => null, icon, escape, makeCard = makeRecordCard }) {
   let selected = today(), month = selected.slice(0, 7), generation = 0;
@@ -28,9 +33,9 @@ export function createRecords({ getRecords, getRoom = () => null, icon, escape, 
         <div class="calendar-dates" role="group" aria-labelledby="calendar-month">${monthDates(month).map(date => {
           if (!date) return '<span class="calendar-blank" aria-hidden="true"></span>';
           const day = records[date], label = `${dateLabel(date)}, ${day ? '학습 기록 있음' + (day.stamp ? ', 하루 목표 달성' : '') : '학습 기록 없음'}`;
-          return `<button type="button" class="calendar-date ${day ? 'has-record' : ''} ${day?.stamp ? 'has-stamp' : ''}" data-action="record-date" data-value="${date}" aria-label="${escape(label)}" aria-pressed="${date === selected}" ${date === now ? 'aria-current="date"' : ''} ${date > now ? 'disabled' : ''}><span>${Number(date.slice(-2))}</span><span class="calendar-mark" aria-hidden="true">${day?.stamp ? icon('check') : day ? '·' : ''}</span></button>`;
+          return `<button type="button" class="calendar-date ${day ? 'has-record' : ''} ${day?.stamp ? 'has-stamp' : ''}" data-action="record-date" data-value="${date}" aria-label="${escape(label)}" aria-pressed="${date === selected}" ${date === now ? 'aria-current="date"' : ''} ${date > now ? 'disabled' : ''}><span>${Number(date.slice(-2))}</span><span class="calendar-mark" aria-hidden="true">${day ? paw(day.stamp) : ''}</span></button>`;
         }).join('')}</div>
-        <p class="calendar-legend"><span>● 학습한 날</span><span>${icon('check')} 문장 연습 3문제 이상</span></p>
+        <p class="calendar-legend"><span>${paw(false)} 학습한 날</span><span>${paw(true)} 문장 연습 3문제 이상</span></p>
       </div><div class="record-detail" aria-live="polite" aria-atomic="true">
         <p class="record-date-label">${dateLabel(selected)}</p>
         ${record ? `<div class="record-day-badge">${icon(record.stamp ? 'check' : 'sun')}${record.stamp ? '하루 목표를 마친 날' : '프랑스어를 만난 날'}</div>

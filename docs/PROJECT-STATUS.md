@@ -1,11 +1,11 @@
 # French Alone 진행 현황
 
-2026년 12월 20일, **v1.27.3**의 기능·콘텐츠 기준입니다. 최신 기능과 남은 작업을 확인하는 기준 문서입니다.
+2026년 12월 20일, **v1.27.4**의 기능·콘텐츠 기준입니다. 최신 기능과 남은 작업을 확인하는 기준 문서입니다.
 
 | 항목 | 확인 내용 |
 | --- | --- |
 | 공개 앱 | [French Alone](https://sidebatch.github.io/french-alone/) |
-| 앱 버전 | v1.27.3 |
+| 앱 버전 | v1.27.4 |
 | 배포일 | 2026년 12월 20일 |
 | 앱 기준 변경 | [6cb04dc](https://github.com/sidebatch/french-alone/commit/6cb04dcf1323f33090a18c9a568f915c944ac8f6) |
 | 배포 결과 | [GitHub Pages 배포 성공](https://github.com/sidebatch/french-alone/actions/runs/50621547220) |

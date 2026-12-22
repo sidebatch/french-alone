@@ -41,3 +41,19 @@
   .record-export-actions { flex-direction:column; align-self:end; padding-top:5px; }
   .record-export-status { align-self:start; }
 }
+
+.calendar-date { gap:1px; padding-block:2px; line-height:1.25 }
+.calendar-mark { height:17px; color:#436849 }
+.calendar-mark .calendar-paw,.calendar-legend .calendar-paw {
+  width:17px; height:17px; stroke-width:1.5; transform:rotate(-12deg);
+}
+.calendar-legend { color:#50664c; font-size:11px }
+.calendar-date[aria-current=date] {
+  background:#345e49; color:white; border-color:#345e49; box-shadow:none;
+}
+.calendar-date[aria-current=date]>span:first-child { text-decoration:none; font-size:16px }
+.calendar-date[aria-current=date] .calendar-mark { color:#e0f3cc }
+.calendar-date[aria-current=date]:not(.has-record) .calendar-mark::before {
+  content:"오늘"; display:block; font:600 11px/17px sans-serif;
+}
+.calendar-paw[fill="currentColor"] { fill:currentColor }

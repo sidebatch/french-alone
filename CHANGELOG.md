@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.27.4
+
+- Mark study days with paw prints and highlight today in the learning calendar.
+
 ## 1.27.3
 
 - Enlarge the date and room on exported learning cards and remove the two introductory lines.
