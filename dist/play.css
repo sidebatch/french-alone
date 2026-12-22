@@ -231,9 +231,9 @@
   .game-body .practice-prompt { font-size:clamp(23px,3.4cqh,29px); word-break:keep-all; overflow-wrap:anywhere }
   .game-body .practice-cue { font-size:clamp(26px,4cqh,34px); margin-top:12px }
   .game-body .practice-question::after { content:""; margin-top:auto }
-  /* Reserve room for the verdict, but yield it when the question needs to scroll. */
-  .game-body:not(.is-correct) .practice-question:has(.short-options):has(.feedback-strip[hidden])::after {
-    flex:0 1 74px; height:0
+  /* Hints and retries use the same space reserved for the success banner. */
+  .game-body:not(.is-correct) .practice-question:has(.short-options) .feedback-slot {
+    display:flow-root; flex:0 1 74px
   }
   .game-body .answer-zone:has(.short-options) {
     container:choices / size; flex:1 0 68px; max-height:220px;

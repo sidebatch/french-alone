@@ -163,7 +163,8 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
           <div class="exercise-heading"><span class="exercise-mode">${modeLabel(q)}</span><span class="exercise-stage">${isApplication(session.packId)?'같은 규칙으로':q.transfer?'새 문장 도전':q.phase}</span><button class="notes-toggle" data-action="practice-notes" aria-expanded="false" aria-controls="question-notes">${glossary?'표현·단어':'연습할 표현'}</button></div>
           <div class="practice-question"><div id="question-notes">${goal}${glossary}</div>
           <div class="question-copy">${context}<h3 class="practice-prompt">${escape(q.ko)}</h3>${q.cue?'<p class="practice-cue" lang="fr"></p>':''}</div>
-          <div class="answer-zone" id="practice-answer">${interaction}</div><div class="feedback-strip" id="practice-feedback" hidden><p class="feedback-message" id="practice-message" role="status"></p><div id="word-feedback"></div></div></div>
+          <div class="answer-zone" id="practice-answer">${interaction}</div>
+          <div class="feedback-slot"><div class="feedback-strip" id="practice-feedback" hidden><p class="feedback-message" id="practice-message" role="status"></p><div id="word-feedback"></div></div></div></div>
           <section id="practice-explanation" class="explanation-sheet" tabindex="-1" aria-label="문제 해설" hidden></section></div>
           <div class="dialog-footer practice-footer game-footer"><div class="footer-action"></div></div>`;
       session.renderKey=key;focusDialog();

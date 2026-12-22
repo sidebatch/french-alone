@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.27.7 — 2026-12-22
+
+- Reuse the reserved feedback space for hints and retries so short choices stay in place after a wrong answer.
+
 ## 1.27.6
 
 - Balance the prompt and choices across screen heights. Show a visible check and a persistent success message with Lou when learners answer correctly, even with audio off.
