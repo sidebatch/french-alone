@@ -30,7 +30,12 @@ test('calendar selects dates, navigates months by keyboard, and blocks future da
   const revealed = [];
   f.w.HTMLElement.prototype.scrollIntoView = function () { revealed.push(this.className); };
   assert.equal(f.$('[data-action="record-month"][data-value="1"]').disabled, true);
-  assert.match(f.$('.record-detail').textContent, /3문제/);
+  assert.equal(f.$('main .record-detail'), null);
+  f.click('.calendar-date.has-record');
+  assert.match(f.$('dialog[open] .record-detail').textContent, /3문제/);
+  assert.deepEqual(revealed, []);
+  f.click('dialog [data-action="record-close"]');
+  assert.equal(f.w.document.activeElement.dataset.value, f.date);
   f.click('[data-action="record-month"][data-value="-1"]');
   assert.ok(!f.$('[data-action="record-month"][data-value="1"]').disabled);
   assert.match(f.$('.record-empty').textContent, /쉬어 간 하루/);

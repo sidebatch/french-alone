@@ -17,7 +17,7 @@ export function createRecords({ getRecords, getRoom = () => null, icon, escape, 
 
   function render() {
     const records = getRecords(), summary = monthSummary(records, month);
-    const record = recordSummary(records, selected), now = today();
+    const now = today();
     const [year, number] = month.split('-').map(Number);
     const title = `${year}년 ${number}월`;
     return `<section id="learning-records" class="learning-records" aria-labelledby="records-heading">
@@ -33,26 +33,44 @@ export function createRecords({ getRecords, getRoom = () => null, icon, escape, 
         <div class="calendar-dates" role="group" aria-labelledby="calendar-month">${monthDates(month).map(date => {
           if (!date) return '<span class="calendar-blank" aria-hidden="true"></span>';
           const day = records[date], label = `${dateLabel(date)}, ${day ? '학습 기록 있음' + (day.stamp ? ', 하루 목표 달성' : '') : '학습 기록 없음'}`;
-          return `<button type="button" class="calendar-date ${day ? 'has-record' : ''} ${day?.stamp ? 'has-stamp' : ''}" data-action="record-date" data-value="${date}" aria-label="${escape(label)}" aria-pressed="${date === selected}" ${date === now ? 'aria-current="date"' : ''} ${date > now ? 'disabled' : ''}><span>${Number(date.slice(-2))}</span><span class="calendar-mark" aria-hidden="true">${day ? paw(day.stamp) : ''}</span></button>`;
+          return `<button type="button" class="calendar-date ${day ? 'has-record' : ''} ${day?.stamp ? 'has-stamp' : ''}" data-action="record-date" ${day ? 'aria-haspopup="dialog"' : ''} data-value="${date}" aria-label="${escape(label)}" aria-pressed="${date === selected}" ${date === now ? 'aria-current="date"' : ''} ${date > now ? 'disabled' : ''}><span>${Number(date.slice(-2))}</span><span class="calendar-mark" aria-hidden="true">${day ? paw(day.stamp) : ''}</span></button>`;
         }).join('')}</div>
         <p class="calendar-legend"><span>${paw(false)} 학습한 날</span><span>${paw(true)} 문장 연습 3문제 이상</span></p>
-      </div><div class="record-detail" aria-live="polite" aria-atomic="true">
+      </div>
+      ${records[selected] ? '' : `<div class="record-detail" aria-live="polite">
         <p class="record-date-label">${dateLabel(selected)}</p>
-        ${record ? `<div class="record-day-badge">${icon(record.stamp ? 'check' : 'sun')}${record.stamp ? '하루 목표를 마친 날' : '프랑스어를 만난 날'}</div>
-          <dl class="record-day-stats"><div><dt>${record.partial ? '기록된 문제' : '완료한 문제'}</dt><dd>${record.partial && !record.questions ? '기록 있음' : amount(record.questions) + '<small>문제</small>'}</dd></div><div><dt>경험치</dt><dd>+${amount(record.xp)}<small>XP</small></dd></div></dl>
+        <div class="record-empty">${icon('sun')}<h3>${selected === now ? '오늘의 첫 발자국을 남겨요.' : '쉬어 간 하루예요.'}</h3><p>${selected === now ? '한 판을 마치면 여기에 기록돼요.' : '이날은 완료한 학습 기록이 없어요.'}</p>${selected === now ? '<button class="primary-button" data-action="practice-light">3문제 시작 ' + icon('arrow') + '</button>' : '<button class="secondary-button" data-action="record-today">오늘로 돌아가기</button>'}</div>
+      </div>`}
+      </div>
+    </section>`;
+  }
+  function showDay(record) {
+    focusBefore = document.activeElement;
+    dialog.classList.add('day-popup');
+    dialog.innerHTML = `<div class="record-detail">
+          <header class="day-header">
+            <h2 id="record-title">${dateLabel(selected)}</h2>
+            <button class="icon-button" data-action="record-close" aria-label="학습 기록 닫기">${icon('close')}</button>
+          </header>
+          <div class="record-day-badge">${paw(record.stamp)}${record.stamp ? '하루 목표 달성' : '학습한 날'}</div>
+          <dl class="record-day-stats"><div><dt>${record.partial ? '기록된 문제' : '푼 문제'}</dt><dd>${record.partial && !record.questions ? '기록 있음' : amount(record.questions) + '<small>문제</small>'}</dd></div><div><dt>경험치</dt><dd>+${amount(record.xp)}<small>XP</small></dd></div></dl>
           <p class="record-breakdown">문장 연습 ${amount(record.practiceQuestions)}문제${record.basicQuestions ? ` · 기초 퀴즈 ${amount(record.basicQuestions)}문제` : ''}</p>
           <p class="record-streak">${record.streak}일 연속 학습 · 하루 목표 ${record.stamps}일 달성</p>
           ${record.partial ? '<p class="record-legacy-note">이전 기초 학습은 문제 수가 남아 있지 않아요.</p>' : ''}
-          <button class="primary-button" data-action="record-open" data-value="${selected}">이날의 인증 카드 ${icon('arrow')}</button>` : `<div class="record-empty">${icon('sun')}<h3>${selected === now ? '오늘의 첫 발자국을 남겨요.' : '쉬어 간 하루예요.'}</h3><p>${selected === now ? '한 판을 마치면 여기에 기록돼요.' : '이날은 완료한 학습 기록이 없어요.'}</p>${selected === now ? '<button class="primary-button" data-action="practice-light">3문제 시작 ' + icon('arrow') + '</button>' : '<button class="secondary-button" data-action="record-today">오늘로 돌아가기</button>'}</div>`}
-      </div></div>
-    </section>`;
+          <button class="primary-button" data-action="record-open" data-value="${selected}">인증 카드 보기 ${icon('arrow')}</button>
+        </div>`;
+    dialog.showModal();
   }
   function refresh(focusSelector, showDetail = false) {
     const root = document.querySelector('#learning-records');
     if (!root) return;
     root.outerHTML = render();
     if (focusSelector) (document.querySelector(`#learning-records ${focusSelector}`) || document.querySelector('#learning-records [data-action="record-today"]'))?.focus({ preventScroll: true });
-    if (showDetail) document.querySelector('#learning-records .record-detail')?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+    if (showDetail) {
+      const record = recordSummary(getRecords(), selected);
+      if (record) showDay(record);
+      else document.querySelector('#learning-records .record-detail')?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+    }
   }
   function releaseCard() {
     if (cardURL) window.URL.revokeObjectURL(cardURL);
@@ -60,12 +78,14 @@ export function createRecords({ getRecords, getRoom = () => null, icon, escape, 
   }
   function close() {
     generation++; releaseCard();
+    dialog.classList.remove('day-popup');
     if (dialog.open) { dialog.close(); if (focusBefore?.isConnected) focusBefore.focus({ preventScroll: true }); }
   }
   async function open(date = today()) {
     if (!isRecordDate(date) || date > today()) return;
     const record = recordSummary(getRecords(), date);
     if (!record) return;
+    dialog.classList.remove('day-popup');
     const token = ++generation;
     releaseCard();
     if (!dialog.open) { focusBefore = document.activeElement; dialog.showModal(); }
@@ -145,6 +165,11 @@ export function createRecords({ getRecords, getRoom = () => null, icon, escape, 
     if (event.key === 'Home' && target < '1900-01-01') target = '1900-01-01';
     if (target > today() || target < '1900-01-01') return;
     selected = target; month = target.slice(0, 7); refresh(`[data-value="${target}"]`);
+  });
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog || !dialog.classList.contains('day-popup')) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) close();
   });
   dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
   window.addEventListener('hashchange', close);

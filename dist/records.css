@@ -57,3 +57,22 @@
   content:"오늘"; display:block; font:600 11px/17px sans-serif;
 }
 .calendar-paw[fill="currentColor"] { fill:currentColor }
+
+.records-layout:not(:has(.record-detail)) { grid-template-columns:1fr }
+#record-dialog.day-popup {
+  width:min(364px,calc(100% - 36px)); border:0;
+  background:#fffef9; box-shadow:0 20px 70px #14291d33;
+}
+#record-dialog.day-popup::backdrop { background:#192d2480; backdrop-filter:blur(3px) }
+.day-popup .record-detail { background:none; border:0; padding:20px clamp(18px,5vw,24px) 23px }
+.day-header { display:flex; width:100%; align-items:center; justify-content:space-between }
+.day-header h2 { margin:0; font-size:20px; letter-spacing:-.04em }
+.day-header .icon-button { width:44px; height:44px; margin-right:-8px; border:0; box-shadow:none; background:none }
+.day-popup .record-day-badge { font-weight:600; font-size:13px; color:#46694d; margin:0 0 20px }
+.day-popup .record-day-stats { background:#eff4ea; border-radius:16px; padding:17px 0; gap:0; text-align:center; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.day-popup .record-day-stats div+div { border-left:1px solid #d4dfcf }
+.day-popup .record-day-stats dt { margin-bottom:4px; color:#516554; font-size:12px }
+.day-popup .record-day-stats dd { font-size:26px; letter-spacing:-.035em }
+.day-popup .record-breakdown,.day-popup .record-streak { color:#526557; font-size:13px; line-height:1.65; margin:14px 0 0 }
+.day-popup .record-streak { margin:3px 0 20px }
+.day-popup .record-detail>.primary-button { width:100%; font-size:14px; min-height:48px; box-shadow:none }

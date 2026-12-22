@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.27.5
+
+- Show daily learning details in a dialog when a study date is selected.
+
 ## 1.27.4
 
 - Mark study days with paw prints and highlight today in the learning calendar.
