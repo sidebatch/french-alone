@@ -42,6 +42,19 @@
 
 ## 작업 기록
 
+### 2026-12-22 · Muse · v1.27.8 배포 확인 (위 항목의 후속 기록)
+
+- **대상 커밋**: `4257892` "Fix small copy and no-JS notice issues (v1.27.8)"
+- **Actions**: Verify 성공, Deploy GitHub Pages 성공
+  (runs 51184088616, 51184088587)
+- **라이브 확인**: https://sidebatch.github.io/french-alone/ 원격
+  파일에서 메타 설명 "25개 코스"와 noscript 안내 문구
+  ("자바스크립트를 켜 주세요")가 실제로 서빙되는 것을 확인.
+  라이브 `sw.js` 캐시 이름도 `release-1.27.8`로 확인
+- **배포 점검**: `npm run check:deployment`를 라이브 기준으로
+  실행해 통과 (manifest·아이콘·오프라인 파일 전부 도달 가능)
+- **실기기 확인**: 실제 휴대폰으로는 확인하지 않음
+
 ### 2026-12-22 · Muse · 작은 수정 묶음 v1.27.8 (메타 설명·noscript·문구 통일)
 
 - **기준**: v1.27.7, 커밋 `c9cd021`
