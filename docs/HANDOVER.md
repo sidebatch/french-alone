@@ -42,6 +42,19 @@
 
 ## 작업 기록
 
+### 2026-12-22 · Muse · v1.28.0 배포 확인 (위 항목의 후속 기록)
+
+- **대상 커밋**: `d547abf` "Unify buttons and controls across screens (v1.28.0)"
+- **Actions**: Verify 성공, Deploy GitHub Pages 성공
+  (runs 51196489803, 51196489771)
+- **라이브 확인**: https://sidebatch.github.io/french-alone/ 원격
+  파일에서 `sw.js` 캐시 이름 `release-1.28.0`, `app.js`의
+  APP_VERSION 1.28.0, `atelier.css`의 컨트롤 통일 블록이 실제로
+  서빙되는 것을 확인
+- **배포 점검**: `npm run check:deployment`를 라이브 기준으로
+  실행해 통과 (manifest·아이콘·오프라인 파일 전부 도달 가능)
+- **실기기 확인**: 실제 휴대폰으로는 확인하지 않음
+
 ### 2026-12-22 · Muse · v1.27.8 배포 확인 (위 항목의 후속 기록)
 
 - **대상 커밋**: `4257892` "Fix small copy and no-JS notice issues (v1.27.8)"

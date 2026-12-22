@@ -7,8 +7,8 @@
 | 공개 앱 | [French Alone](https://sidebatch.github.io/french-alone/) |
 | 앱 버전 | v1.28.0 |
 | 배포일 | 2026년 12월 22일 |
-| 앱 기준 변경 | [d953a21](https://github.com/sidebatch/french-alone/commit/d953a2134076e5bafe1daf327b785b5c5899dbb0) |
-| 배포 결과 | [GitHub Pages 배포 성공](https://github.com/sidebatch/french-alone/actions/runs/51179254935) |
+| 앱 기준 변경 | [d547abf](https://github.com/sidebatch/french-alone/commit/d547abf) |
+| 배포 결과 | [GitHub Pages 배포 성공](https://github.com/sidebatch/french-alone/actions/runs/51196489771) |
 | 저장 방식 | 기기 원본·보관본 + 지정한 파일 하나의 자동 갱신·실행 시 확인. 파일 핸들은 IndexedDB. 계정·기록 서버 없음 |
 | 설치·오프라인 | 홈 화면 설치 지원. 최초 온라인 준비 후 학습·문법·꾸미기·인증 카드 생성 가능 |
 | 음성 | 기기에서 제공하는 프랑스어 음성으로 선택적 듣기 제공 |
