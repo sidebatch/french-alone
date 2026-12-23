@@ -82,6 +82,7 @@
 .primary-button:hover{background:#2b4636}
 .hero .primary-button{border-radius:var(--ctl-radius);box-shadow:var(--ctl-shadow)}
 .hero .primary-button.home-play{border-radius:var(--ctl-radius);box-shadow:var(--ctl-shadow)}
+.hero .primary-button.home-play.is-complete{background:var(--green);border:1px solid var(--green);color:#fff}
 #study-dialog .dialog-footer .primary-button,#study-dialog .dialog-footer .secondary-button{border-radius:var(--ctl-radius)}
 #study-dialog .result-actions .primary-button{border-radius:var(--ctl-radius)}
 .day-popup .record-detail>.primary-button{box-shadow:var(--ctl-shadow)}

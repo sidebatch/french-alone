@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.32.0 — 2026-12-22
+
+- Let the home play button show today's goal state (interface pass 4). Once today's 3 practice questions are done — the same daily count that earns the day's stamp in the records — the hero button no longer offers "3문제 시작". It becomes a completed-state button ("오늘 목표 완료" with a check icon, in the shared dark-green selected fill) that opens today's learning certificate, and a separate secondary button "한 판 더 하기" keeps extra rounds one tap away, so finishing the goal never blocks more practice. A round still in progress keeps its resume label and takes precedence, and because the state is read from today's record only, a new day brings the plain start button back. Only the button's display state changed; home structure and record rules are untouched.
+
 ## 1.31.0 — 2026-12-22
 
 - Tighten the practice screen (interface pass 3). The question block no longer spreads over the dialog height: the auto margins that pushed the goal notes to the middle and held the answers away from the prompt (and the invisible spacer after the question) are gone, so the prompt and the answer zone now follow each other with a fixed 14px gap at any screen height. The short-choice area no longer grows to fill leftover height, and the reserved feedback slot from 1.27.7 is unchanged, so showing right/wrong feedback still does not move the choices. Lou's bubble now carries a one-line guide that rotates by question type (choosing, ordering, one word, blank, full sentence, card support) and alternates within a run of the same type, so the same sentence never repeats back to back. Lou also appears only once at a time: the guide Lou in the goal bubble steps back (invisible, layout unchanged) while the celebration Lou is in the correct-answer banner.

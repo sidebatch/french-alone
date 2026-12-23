@@ -658,6 +658,27 @@ test('home separates the daily goal from round length and counts only unanswered
   assert.deepEqual(f.errors,[]);
 });
 
+test('home play button shows goal completion with an extra-round path and resets on a new day',async()=>{
+  const done=freshPractice();done.days[today()]={questions:3,rounds:1};
+  const f=await setup(done);
+  assert.ok(f.$('.stamp-label.is-done'));
+  const play=f.$('.home-play');
+  assert.ok(play.classList.contains('is-complete'));
+  assert.match(play.textContent,/오늘 목표 완료/);
+  assert.equal(play.dataset.action,'record-open');
+  const extra=f.$('.home-play-extra');
+  assert.ok(extra);assert.equal(extra.dataset.action,'practice-light');assert.match(extra.textContent,/한 판 더 하기/);
+  f.click('.home-play-extra');assert.ok(f.current(),'the extra path starts another round');
+  assert.deepEqual(f.errors,[]);
+  const past=freshPractice();past.days[addDays(today(),-1)]={questions:3,rounds:1};
+  const g=await setup(past);
+  assert.equal(g.$('.home-play').textContent,'3문제 시작');
+  assert.equal(g.$('.home-play').dataset.action,'practice-light');
+  assert.equal(g.$('.home-play.is-complete'),null);
+  assert.equal(g.$('.home-play-extra'),null);
+  assert.deepEqual(g.errors,[]);
+});
+
 test('Lou guide lines rotate by question type and never repeat back to back',async()=>{
   const f=await setup();f.click('[data-action="practice-light"]');
   const guides=[];

@@ -15,7 +15,7 @@ import { createRecordStorage } from './record-storage.js';
 import { createRecordBackup } from './record-backup.js';
 import { browserAutoFile } from './record-autofile.js';
 
-const APP_VERSION = '1.31.0';
+const APP_VERSION = '1.32.0';
 const $ = selector => document.querySelector(selector);
 const icon = (name, cls='') => `<svg aria-hidden="true" class="${cls}"><use href="#i-${name}"/></svg>`;
 const escape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -93,12 +93,17 @@ function renderHome() {
   const goalSteps=Array.from({length:3},(_,i)=>'<i class="'+(progress.questions>i?'filled':'')+'"></i>').join('');
   const basicResume=lessons.find(lesson=>state.lessonProgress[lesson.id]);
   const roomMarkup='<div class="home-room-view">'+room.renderScene(stamp?'complete':'wave')+'<div class="room-entry-actions" role="group" aria-label="루의 방"><button data-action="room-open">'+icon('home')+'방 꾸미기</button><button data-action="room-closet">'+icon('bag')+'루의 옷장</button></div></div>';
+  const playButtons=resume
+    ? '<button class="primary-button home-play" data-action="practice-resume">'+(resume.remaining?'이어서 풀기':'한 판 마무리')+icon('arrow')+'</button>'
+    : stamp
+      ? '<button class="primary-button home-play is-complete" data-action="record-open">'+icon('check')+'오늘 목표 완료</button><button class="secondary-button home-play-extra" data-action="practice-light">한 판 더 하기'+icon('arrow')+'</button>'
+      : '<button class="primary-button home-play" data-action="practice-light">3문제 시작'+icon('arrow')+'</button>';
   return '<div class="page-heading home-heading play-home-heading"><div><h1>루와, 가볍게 한 판.</h1></div><a class="home-streak" href="#progress">'+icon('flame')+streak(state)+'일</a></div>'+
     practice.renderLevelPicker()+'<div class="play-home-grid"><section class="hero play-home-hero" aria-label="오늘의 한 판">'+
     '<div class="today-line"><span class="stamp-label '+(stamp?'is-done':'')+'">'+icon(stamp?'check':'sun')+'오늘 목표 <b>'+Math.min(progress.questions,3)+'/3문제</b></span><span class="goal-steps" aria-hidden="true">'+goalSteps+'</span></div>'+
     '<div class="home-highlights"><div class="home-lesson-actions">'+
     '<div class="home-mission"><h2>'+mission+'</h2></div>'+
-    '<button class="primary-button home-play" data-action="'+(resume?'practice-resume':'practice-light')+'">'+(resume?(resume.remaining?'이어서 풀기':'한 판 마무리'):'3문제 시작')+icon('arrow')+'</button>'+
+    playButtons+
     '<div class="home-play-meta"></div>'+(basicResume?'<button class="home-basic-resume text-link" data-action="lesson" data-id="'+basicResume.id+'">'+icon('book')+'<span>'+escape(basicResume.subtitle)+' 이어하기</span>'+icon('chevron')+'</button>':'')+'</div>'+roomMarkup+'</div></section>'+
     '<aside class="play-home-side">'+room.renderSummary()+
     '<section class="side-card goal-card home-week"><div class="goal-heading"><h2>이번 주의 발자국</h2><a class="text-link" href="#progress">기록 보기'+icon('chevron')+'</a></div><div class="goal-days">'+weekDates().map((d,i)=>'<div class="day '+(today(d)===today()?'today ':'')+(state.activity[today(d)]?'done':'')+'" aria-label="'+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+(state.activity[today(d)]?'학습 완료':'학습 기록 없음')+'">'+WEEKDAYS[i]+'<span>'+(state.activity[today(d)]?icon('check'):d.getDate())+'</span></div>').join('')+'</div>'+(state.activity[today()]?'<button class="home-record-link" data-action="record-open">'+icon('sparkles')+'오늘 학습 인증</button>':'')+'</section></aside></div>'+
