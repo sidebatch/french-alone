@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.33.0 — 2026-12-22
+
+- Add a type and spacing scale pass. Every text size in the app now resolves to one of six steps defined once in `style.css` (display 32 / title 20 / lead 17 / body 14 / sub 12 / caption 11), where the stylesheets previously mixed 60 different font-size values; the smallest auxiliary text rises from 7px to the 11px caption step, and only decorative glyph sizes (brand mark, loading letter, medal, flower) and the fluid clamp() practice headings stay literal. Section and card spacing is pinned to shared steps (section headings, grammar sections and the records card share one bottom rhythm; summary cards take the 20px card step, 16px on narrower screens). On the records screen the month totals become one divided band of four stat cells with the number over its label, and the day popup's breakdown lines are separated from the stat panel by a divider, so the numbers scan as groups. CSS only: no markup, behaviour or record rules changed, and the practice screen's fixed 14px prompt-to-answers gap, the reserved feedback slot and the home button's completed state are untouched.
+
 ## 1.32.0 — 2026-12-22
 
 - Let the home play button show today's goal state (interface pass 4). Once today's 3 practice questions are done — the same daily count that earns the day's stamp in the records — the hero button no longer offers "3문제 시작". It becomes a completed-state button ("오늘 목표 완료" with a check icon, in the shared dark-green selected fill) that opens today's learning certificate, and a separate secondary button "한 판 더 하기" keeps extra rounds one tap away, so finishing the goal never blocks more practice. A round still in progress keeps its resume label and takes precedence, and because the state is read from today's record only, a new day brings the plain start button back. Only the button's display state changed; home structure and record rules are untouched.
