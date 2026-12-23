@@ -7,8 +7,8 @@
 | 공개 앱 | [French Alone](https://sidebatch.github.io/french-alone/) |
 | 앱 버전 | v1.29.0 |
 | 배포일 | 2026년 12월 22일 |
-| 앱 기준 변경 | [d547abf](https://github.com/sidebatch/french-alone/commit/d547abf) |
-| 배포 결과 | [GitHub Pages 배포 성공](https://github.com/sidebatch/french-alone/actions/runs/51196489771) |
+| 앱 기준 변경 | [c751f15](https://github.com/sidebatch/french-alone/commit/c751f15) |
+| 배포 결과 | [GitHub Pages 배포 성공](https://github.com/sidebatch/french-alone/actions/runs/51224201852) |
 | 저장 방식 | 기기 원본·보관본 + 지정한 파일 하나의 자동 갱신·실행 시 확인. 파일 핸들은 IndexedDB. 계정·기록 서버 없음 |
 | 설치·오프라인 | 홈 화면 설치 지원. 최초 온라인 준비 후 학습·문법·꾸미기·인증 카드 생성 가능 |
 | 음성 | 기기에서 제공하는 프랑스어 음성으로 선택적 듣기 제공 |
@@ -98,6 +98,8 @@
 문법 참고 항목과 연습 코스는 범위가 다릅니다. 추가 문법의 문제 제작, 허용 답안과 한국어 단서 검수는 아래 후속 작업에 포함됩니다. [콘텐츠 구성과 채점 기준](content-curriculum.md)
 
 ## 확인된 검증
+
+v1.29.0에서 [자동 테스트 221개와 구문 검사 39개](https://github.com/sidebatch/french-alone/actions/runs/51224201899)를 거쳐 배포했습니다. 기록이 없는 첫 실행 상태로 앱을 띄워 문법 분류 4행의 설명과 동적 항목 수(34·25·25·42), 학습 기록의 인증 안내, 단어장의 수집 안내, 빈 방의 선물 조건 안내가 각각 표시되고, 기록·표현·소품이 생기면 안내가 사라지는 것을 자동 테스트로 확인했습니다. 라이브 파일에서 새 버전과 안내 코드가 서빙되는 것과 배포 점검 통과도 확인했습니다. 실제 휴대폰은 검증하지 않았습니다.
 
 v1.27.7에서 [구문 검사와 자동 테스트 220개를 거쳐 배포](https://github.com/sidebatch/french-alone/actions/runs/51179254935)했습니다. 공개 앱에서 Chromium 모바일 화면 320×640, 360×700, 360×720, 375×735, 390×844, 412×915로 입문 첫 문제의 선택지 열 수와 상단 위치를 비교했습니다. 처음, 오답 직후, 다시 맞힌 직후에 각 화면에서 두 값이 유지됐습니다. 해설 열기·닫기와 새로고침 후 입력 복원도 확인했습니다. 실제 휴대폰은 검증하지 않았습니다.
 
