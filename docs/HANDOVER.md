@@ -42,6 +42,19 @@
 
 ## 작업 기록
 
+### 2026-12-22 · Muse · v1.32.0 배포 확인 (위 항목의 후속 기록)
+
+- **대상 커밋**: `072581d` "Show today's goal completion on the home play button (v1.32.0)"
+- **Actions**: Verify 성공 (run 51231809777), Deploy GitHub Pages
+  성공 (run 51231809750)
+- **라이브 확인**: https://sidebatch.github.io/french-alone/ 원격
+  파일에서 `sw.js` 캐시 이름 `release-1.32.0`, `app.js`의
+  APP_VERSION 1.32.0, 완료 상태 코드(`home-play is-complete`,
+  `home-play-extra`)가 서빙되는 것을 확인
+- **배포 점검**: `npm run check:deployment`를 라이브 기준으로
+  실행해 통과 (manifest·아이콘·오프라인 파일 전부 도달 가능)
+- **실기기 확인**: 실제 휴대폰으로는 확인하지 않음
+
 ### 2026-12-22 · Muse · 인터페이스 향상 4단계 v1.32.0 (목표 달성 후 홈 버튼 상태)
 
 - **기준**: v1.31.0, 커밋 `5669c5a`. 사용자가 "오키 굳. 다음."으로
