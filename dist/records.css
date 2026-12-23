@@ -76,3 +76,12 @@
 .day-popup .record-breakdown,.day-popup .record-streak { color:#526557; font-size:13px; line-height:1.65; margin:14px 0 0 }
 .day-popup .record-streak { margin:3px 0 20px }
 .day-popup .record-detail>.primary-button { width:100%; font-size:14px; min-height:48px; box-shadow:none }
+
+/* v1.29: say why the certificate button is disabled while today has no
+   record yet, right next to the button it belongs to. */
+.records-heading-actions { display:flex; flex-direction:column; align-items:flex-end; gap:6px; min-width:0; }
+.record-open-hint { margin:0; font-size:11px; line-height:1.6; color:#71806a; text-align:right; word-break:keep-all; }
+@media(max-width:760px) {
+  .records-heading-actions { align-items:flex-start; }
+  .record-open-hint { text-align:left; }
+}

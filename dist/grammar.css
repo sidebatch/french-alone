@@ -32,3 +32,10 @@
   .grammar-entry { min-height:58px; }
   .grammar-entry,#grammar-results>.empty-state .secondary-button { scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom)); }
 }
+
+/* v1.29: grammar topic rows read as a table of contents — title, one-line
+   description and the live item count on every category row. */
+.grammar-group>summary .grammar-topic-copy { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.grammar-group>summary .grammar-topic-title { line-height:1.4; }
+.grammar-group>summary .grammar-topic-blurb { font-size:12px; font-weight:500; line-height:1.55; color:#71806a; word-break:keep-all; }
+.grammar-group>summary { padding-top:12px; padding-bottom:12px; }

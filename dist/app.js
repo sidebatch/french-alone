@@ -15,7 +15,7 @@ import { createRecordStorage } from './record-storage.js';
 import { createRecordBackup } from './record-backup.js';
 import { browserAutoFile } from './record-autofile.js';
 
-const APP_VERSION = '1.28.0';
+const APP_VERSION = '1.29.0';
 const $ = selector => document.querySelector(selector);
 const icon = (name, cls='') => `<svg aria-hidden="true" class="${cls}"><use href="#i-${name}"/></svg>`;
 const escape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -137,7 +137,7 @@ function rememberVocabTopics(){
   });
 }
 function renderVocabulary() {
-  return `${heading('단어장')}<div class="vocab-top"><div class="search-box">${icon('search')}<label class="visually-hidden" for="phrase-search">표현 검색</label><input id="phrase-search" type="search" placeholder="프랑스어 또는 한국어로 검색" value="${escape(query)}" autocomplete="off"><button class="search-clear" data-action="clear-search" type="button" aria-label="검색어 지우기" ${query?'':'hidden'}>${icon('close')}</button></div><button id="vocab-review" class="primary-button" data-action="review" ${visiblePhrases().length?'':'disabled'}>${icon('cards')}카드로 복습하기</button></div><div class="filter-row" aria-label="단어장 분류">${['전체 표현','저장한 표현','틀린 표현'].map(f=>`<button class="filter-button ${vocabFilter===f?'active':''}" data-action="vocab-filter" data-value="${f}" aria-pressed="${vocabFilter===f}">${f} <span>${f==='전체 표현'?phrases.length:f==='저장한 표현'?state.favorites.length:state.mistakes.length}</span></button>`).join('')}</div><div id="search-count" class="search-result-count" role="status">${visiblePhrases().length}개 표현</div><div class="phrase-list" id="phrase-list">${phraseListHTML()}</div>`;
+  return `${heading('단어장')}<div class="vocab-top"><div class="search-box">${icon('search')}<label class="visually-hidden" for="phrase-search">표현 검색</label><input id="phrase-search" type="search" placeholder="프랑스어 또는 한국어로 검색" value="${escape(query)}" autocomplete="off"><button class="search-clear" data-action="clear-search" type="button" aria-label="검색어 지우기" ${query?'':'hidden'}>${icon('close')}</button></div><button id="vocab-review" class="primary-button" data-action="review" ${visiblePhrases().length?'':'disabled'}>${icon('cards')}카드로 복습하기</button></div><div class="filter-row" aria-label="단어장 분류">${['전체 표현','저장한 표현','틀린 표현'].map(f=>`<button class="filter-button ${vocabFilter===f?'active':''}" data-action="vocab-filter" data-value="${f}" aria-pressed="${vocabFilter===f}">${f} <span>${f==='전체 표현'?phrases.length:f==='저장한 표현'?state.favorites.length:state.mistakes.length}</span></button>`).join('')}</div><div id="search-count" class="search-result-count" role="status">${visiblePhrases().length}개 표현</div>${!state.favorites.length&&!state.mistakes.length&&vocabFilter==='전체 표현'&&!query.trim()?'<p class="vocab-start-hint">아직 모은 표현이 없어요. 표현 카드의 하트를 누르면 저장한 표현에, 기초 레슨에서 틀린 표현은 틀린 표현에 자동으로 모여요.</p>':''}<div class="phrase-list" id="phrase-list">${phraseListHTML()}</div>`;
 }
 function renderProgress() {
   const dates=weekDates(),maxXP=Math.max(80,...dates.map(d=>state.activity[today(d)]?.xp||0));

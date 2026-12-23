@@ -89,6 +89,15 @@ function setup({count=3,broken=false}={}) {
   const saved=()=>JSON.parse(w.localStorage.getItem(ROOM_KEY));
   return {dom,w,ui,$,click,preview,saved,failures:()=>failures};
 }
+test('an empty room explains the gift conditions and points to the shop, then fills by itself',()=>{
+  const empty=setup({count:0});empty.click('[data-action="room-open"]');
+  assert.match(empty.$('.room-empty-note').textContent,/선물 소품이 자동으로 놓여요/);
+  assert.match(empty.$('.room-empty-note').textContent,/작은 화분/);
+  assert.ok(empty.$('.room-empty-note [data-action="room-tab"][data-value="shop"]'));
+  const gifted=setup({count:1});gifted.click('[data-action="room-open"]');
+  assert.equal(gifted.$('.room-empty-note'),null);
+  assert.ok(gifted.$('[data-room-object="gift-plant"]'));
+});
 test('the catalog pages through every decoration and filtering returns to the first page',()=>{
   const f=setup(),seen=[];
   f.click('[data-action="room-open"]');

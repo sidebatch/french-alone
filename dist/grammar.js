@@ -14,6 +14,7 @@ export function createGrammar({storage,icon,escape,onSaveError=()=>{}}) {
       else openedTopics.delete(group.dataset.grammarTopic);
     });
   }
+  const topicBlurbs={basics:'관사·형용사·부정문처럼 문장을 만드는 뼈대예요.',verbs:'자주 쓰는 동사의 활용과 꼭 붙는 표현이에요.',tenses:'과거·미래·조건법으로 시간과 가정을 바꿔 말해요.',connections:'대명사로 줄이고, 잇는 표현으로 문장을 연결해요.'};
   const eye=(id)=>'<span class="grammar-views" data-grammar-count="'+id+'" aria-label="내가 본 횟수 '+store.count(id)+'회">'+icon('eye')+'<span>'+store.count(id)+'</span></span>';
   const articleTitle=article=>escape(article.title)+(article.term?'<span class="grammar-term" lang="fr"> ('+escape(article.term)+')</span>':'');
   const filters=()=>[{id:'all',title:'전체'},...grammarCategories].map(item=>'<button type="button" class="filter-button '+(category===item.id?'active':'')+'" data-action="grammar-filter" data-value="'+item.id+'" aria-pressed="'+(category===item.id)+'">'+item.title+'</button>').join('');
@@ -26,7 +27,7 @@ export function createGrammar({storage,icon,escape,onSaveError=()=>{}}) {
       const items=articles.filter(article=>article.category===group.id);
       if(!items.length)return '';
       if(!browsingTopics())return '<section class="grammar-group"><h2>'+group.title+'</h2>'+list(items)+'</section>';
-      return `<details class="reference-group grammar-group" data-grammar-topic="${group.id}" ${openedTopics.has(group.id)?'open':''}><summary>${group.title}<small>${items.length}개 항목</small></summary>${list(items)}</details>`;
+      return `<details class="reference-group grammar-group" data-grammar-topic="${group.id}" ${openedTopics.has(group.id)?'open':''}><summary><span class="grammar-topic-copy"><span class="grammar-topic-title">${group.title}</span>${topicBlurbs[group.id]?'<span class="grammar-topic-blurb">'+topicBlurbs[group.id]+'</span>':''}</span><small>${items.length}개 항목</small></summary>${list(items)}</details>`;
     }).join('');
   }
   function renderLibrary(){

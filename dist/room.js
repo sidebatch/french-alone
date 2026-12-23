@@ -96,7 +96,7 @@ export function createRoom({storage,getDays,icon,onChange=()=>{},onSaveError=()=
     return `<div class="catalog-heading"><div><h3>${tab==='shop'?'방에 들이고 싶은 소품':'내 소품'}</h3><span class="catalog-count">${items.length}개의 소품</span></div><label><span class="visually-hidden">분류</span><select data-room-category aria-label="소품 분류">${ROOM_CATEGORIES.map(name=>`<option ${name===category?'selected':''}>${name}</option>`).join('')}</select></label></div>
       <div class="room-item-grid">${pageItems.length?pageItems.map(item=>{
         return productCard(item,{have:inventory.has(item.id),chosen:item.id===previewId,photo:`<img src="${itemImage(item.id)}" alt="" draggable="false">`,action:'room-preview'});
-      }).join(''):`<div class="room-inventory-empty">${icon('home')}<b>${category==='전체'?'첫 소품을 들여볼까요?':'이 분류에는 아직 소품이 없어요'}</b><p>학습으로 모은 스탬프로 방을 채워 보세요.</p><button data-action="room-tab" data-value="shop">상점 둘러보기 ${icon('arrow')}</button></div>`}</div>${pager}`;
+      }).join(''):`<div class="room-inventory-empty">${icon('home')}<b>${category==='전체'?'첫 소품을 들여볼까요?':'이 분류에는 아직 소품이 없어요'}</b><p>${category==='전체'?'학습으로 모은 스탬프로 방을 채워 보세요. 문장 연습 3문제 이상 마친 날이 쌓이면 선물 소품도 자동으로 놓여요. (1일째 작은 화분 · 3일째 책 한 묶음 · 7일째 포근한 러그)':'학습으로 모은 스탬프로 방을 채워 보세요.'}</p><button data-action="room-tab" data-value="shop">상점 둘러보기 ${icon('arrow')}</button></div>`}</div>${pager}`;
   }
   function appearanceControls() {
     return `<div class="wardrobe-appearance"><div class="wardrobe-poses" role="group" aria-label="털 무늬"><b>털 무늬</b>${Object.entries(COATS).map(([id,name])=>`<button data-action="room-coat" data-value="${id}" aria-pressed="${draft.look.coat===id}"><i class="coat-chip coat-${id}"></i>${name}</button>`).join('')}</div>
@@ -135,7 +135,7 @@ export function createRoom({storage,getDays,icon,onChange=()=>{},onSaveError=()=
   }
   const placementName=()=>selected==='lou'?'루':roomItem(selectedPlacement()?.itemId)?.name||'소품';
   function roomWorkspace(expanded) {
-    return `<div class="room-stage"><div class="scene-heading"><span>${tab==='shop'?'우리 방에 미리 놓아보세요':tab==='themes'?'오늘의 방 분위기':'나만의 작은 공간'}</span><span>${draft.items.length} / ${MAX_ROOM_ITEMS}</span></div>${renderRoomScene(sceneLayout(),{editor:true,selected:expanded?selected:null})}</div>${shopPreview()}
+    return `<div class="room-stage"><div class="scene-heading"><span>${tab==='shop'?'우리 방에 미리 놓아보세요':tab==='themes'?'오늘의 방 분위기':'나만의 작은 공간'}</span><span>${draft.items.length} / ${MAX_ROOM_ITEMS}</span></div>${renderRoomScene(sceneLayout(),{editor:true,selected:expanded?selected:null})}</div>${draft.items.length?'':`<div class="room-empty-note"><p><b>아직 놓인 소품이 없어요.</b> 문장 연습 3문제 이상 마친 날이 쌓이면 선물 소품이 자동으로 놓여요. 1일째 작은 화분, 3일째 책 한 묶음, 7일째 포근한 러그예요.</p>${tab==='shop'?'':'<button class="secondary-button" data-action="room-tab" data-value="shop">가구 · 소품 고르기 '+icon('arrow')+'</button>'}</div>`}${shopPreview()}
       <details class="placement-tools" ${expanded?'open':''}><summary>배치 조정 <span>${placementName()}</span></summary><div class="room-controls">${toolbar()}</div></details>`;
   }
   function refreshControls() {

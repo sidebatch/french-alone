@@ -27,6 +27,7 @@ function setup(options = {}) {
 
 test('calendar selects dates, navigates months by keyboard, and blocks future days', () => {
   const f = setup();
+  assert.equal(f.$('.record-open-hint'), null);
   const revealed = [];
   f.w.HTMLElement.prototype.scrollIntoView = function () { revealed.push(this.className); };
   assert.equal(f.$('[data-action="record-month"][data-value="1"]').disabled, true);
@@ -94,6 +95,7 @@ test('download fallback, failed sharing and cancellation preserve the preview', 
 test('empty days cannot create certificates and closing cancels pending preview work', async () => {
   const empty = setup({ records: {} });
   assert.equal(empty.$('[data-action="record-open"]').disabled, true);
+  assert.match(empty.$('.record-open-hint').textContent, /3문제/);
   assert.match(empty.$('.record-empty').textContent, /첫 발자국/); empty.dom.window.close();
   let resolve;
   const f = setup({ makeCard: () => new Promise(done => { resolve = done; }) });

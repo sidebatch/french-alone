@@ -22,7 +22,7 @@ export function createRecords({ getRecords, getRoom = () => null, icon, escape, 
     const title = `${year}년 ${number}월`;
     return `<section id="learning-records" class="learning-records" aria-labelledby="records-heading">
       <div class="records-heading"><h2 id="records-heading">학습 달력</h2>
-        <button class="secondary-button" data-action="record-open" ${records[now] ? '' : 'disabled'}>오늘 학습 인증 ${icon('sparkles')}</button></div>
+        <div class="records-heading-actions"><button class="secondary-button" data-action="record-open" ${records[now] ? '' : 'disabled'}>오늘 학습 인증 ${icon('sparkles')}</button>${records[now] ? '' : '<p class="record-open-hint">오늘 문장 연습 한 판(3문제)을 마치면 오늘의 인증 카드를 열 수 있어요.</p>'}</div></div>
       <div class="records-layout"><div class="record-calendar">
         <div class="calendar-heading"><h3 id="calendar-month" aria-live="polite">${title}</h3><div class="calendar-controls">
           <button class="text-link" data-action="record-today">오늘</button>

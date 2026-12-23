@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.29.0 — 2026-12-22
+
+- Fill the first-run empty states (interface pass 2): grammar category rows now carry a one-line description and their live item count so the library reads as a table of contents; the disabled "오늘 학습 인증" button explains that finishing one 3-question practice round today unlocks it; the vocabulary shows how expressions collect (heart saves, missed lesson phrases) until the first one is saved or missed; and an empty Lou's room explains the gift conditions (a day with 3+ practice questions, gifts on day 1, 3 and 7) with a clear path into the shop. Every note disappears as soon as real content exists, and no saved data or record rules changed.
+
 ## 1.28.0 — 2026-12-22
 
 - Unify controls across every screen (interface pass 1): one dark-green filled pill for primary actions, one white pill for secondary actions, one icon-button size, radius and background, one chip/filter shape, and a single selected state (dark-green fill with white text) for filters, segmented controls, level picker, room tabs and categories. Remove the raised 3D shadow from the home play button, promote real actions that were plain text links (calendar "today", backup file save) to button shape, and shrink the settings switches to sit in proportion with their rows. Shared control tokens now live in one place (`--ctl-*`).

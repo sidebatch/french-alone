@@ -460,6 +460,11 @@ test('explicit grammar destinations open separate cards and preserve the answere
 test('grammar tab keeps search and focus, shares personal counts and resets with learning records',async()=>{
   const f=await setup();f.nav('grammar');assert.equal(f.dom.window.document.querySelectorAll('.grammar-entry').length,grammarArticles.length);
   assert.equal(f.dom.window.document.querySelectorAll('[data-grammar-topic]').length,4);
+  for(const group of f.dom.window.document.querySelectorAll('[data-grammar-topic]')){
+    const items=grammarArticles.filter(a=>a.category===group.dataset.grammarTopic).length;
+    assert.match(group.querySelector('summary').textContent,new RegExp(items+'개 항목'));
+    assert.ok(group.querySelector('.grammar-topic-blurb')?.textContent.length>10);
+  }
   assert.ok(f.$('.grammar-filters').hidden);
   f.$('[data-grammar-topic="verbs"]').open=true;
   const search=f.$('#grammar-search');search.value='vu';search.dispatchEvent(new f.dom.window.Event('input',{bubbles:true}));

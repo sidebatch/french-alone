@@ -313,3 +313,7 @@ main{padding-top:30px}
 @media(max-width:760px) {
   #phrase-list summary,#phrase-list .fr,#phrase-list .empty-state { scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom)); }
 }
+
+/* v1.29: first-run vocabulary hint — shown only while nothing has been
+   saved or missed yet, and explains how expressions collect here. */
+.vocab-start-hint { margin:0 0 16px; padding:14px 16px; border:1px solid #dce6cf; border-radius:14px; background:#eef3e6; color:#5c6e52; font-size:12px; line-height:1.8; word-break:keep-all; }

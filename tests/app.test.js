@@ -19,6 +19,7 @@ test('learner can finish a quiz, save progress, search, review mistakes, and res
   const navigate=route=>{dom.window.history.replaceState({},'',`#${route}`);dom.window.dispatchEvent(new dom.window.HashChangeEvent('hashchange'));};
   const saved=()=>JSON.parse(dom.window.localStorage.getItem(STORAGE_KEY));
   assert.match($('#main').textContent,/3문제 시작/);
+  navigate('vocabulary');assert.match($('.vocab-start-hint').textContent,/자동으로 모여요/);
   navigate('lessons');click('[data-action="lesson-view"][data-value="basics"]');click('[data-action="lesson"][data-id="greetings"]');assert.equal($('#study-dialog').open,true);
   click('#study-dialog [data-action="favorite"]');assert.equal(saved().favorites.length,1);
   for(let i=0;i<6;i++)click('[data-action="next-learn"]');
@@ -33,7 +34,7 @@ test('learner can finish a quiz, save progress, search, review mistakes, and res
   assert.equal(Object.values(saved().activity)[0].basicQuestions,6);
   assert.equal(Object.values(saved().activity)[0].basicRounds,1);
   click('#study-dialog [data-action="close"]');assert.equal($('#study-dialog').open,false);
-  navigate('vocabulary');assert.equal(document.querySelectorAll('.expression').length,phrases.length);
+  navigate('vocabulary');assert.equal(document.querySelector('.vocab-start-hint'),null);assert.equal(document.querySelectorAll('.expression').length,phrases.length);
   assert.equal(document.querySelectorAll('[data-vocab-topic]').length,12);
   $('[data-vocab-topic="greetings"]').open=true;
   click('[data-action="favorite"][data-id="greetings-1"]');
