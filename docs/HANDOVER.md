@@ -321,6 +321,20 @@
   통일). 복수 배치를 전제로 한 다른 설명이 보이면 현재 규칙
   (종류당 1개)에 맞게 고칠 것
 
+### 2026-12-22 · Muse · v1.30.0 배포 확인 (위 항목의 후속 기록)
+
+- **대상 커밋**: `a6bcb52` "Place each room decoration once per kind (v1.30.0)"
+- **Actions**: Verify 성공 (run 51226479118), Deploy GitHub Pages
+  성공 (run 51226479140)
+- **라이브 확인**: https://sidebatch.github.io/french-alone/ 원격
+  파일에서 `sw.js` 캐시 이름 `release-1.30.0`, `app.js`의
+  APP_VERSION 1.30.0, room-core의 종류당 1개 정리 코드가 실제로
+  서빙되는 것을 확인
+- **배포 점검**: `npm run check:deployment`를 라이브 기준으로
+  실행해 통과 (manifest·아이콘·오프라인 파일 전부 도달 가능)
+- **실기기 확인**: 실제 휴대폰으로는 확인하지 않음. 사용자가
+  앱을 다시 여는 첫 실행에서 방이 종류당 하나로 정리됨
+
 <!-- 다음 작업자는 이 줄 위에 새 항목을 추가하세요. -->
 
 ---
