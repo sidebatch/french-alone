@@ -42,6 +42,19 @@
 
 ## 작업 기록
 
+### 2026-12-22 · Muse · v1.31.0 배포 확인 (위 항목의 후속 기록)
+
+- **대상 커밋**: `eca3b13` "Tighten practice screen spacing and rotate Lou guidance (v1.31.0)"
+- **Actions**: Verify 성공 (run 51229924827), Deploy GitHub Pages
+  성공 (run 51229924935)
+- **라이브 확인**: https://sidebatch.github.io/french-alone/ 원격
+  파일에서 `sw.js` 캐시 이름 `release-1.31.0`, `app.js`의
+  APP_VERSION 1.31.0, `practice.js`의 `.lou-guide` 안내 코드,
+  `play.css`에서 `margin-block:auto` 제거를 확인
+- **배포 점검**: `npm run check:deployment`를 라이브 기준으로
+  실행해 통과 (manifest·아이콘·오프라인 파일 전부 도달 가능)
+- **실기기 확인**: 실제 휴대폰으로는 확인하지 않음
+
 ### 2026-12-22 · Muse · 인터페이스 향상 3단계 v1.31.0 (연습 화면 빈 공간·안내 문구·루 중복)
 
 - **기준**: v1.30.0, 커밋 `a8edd34`. 사용자가 "다음향상"으로
