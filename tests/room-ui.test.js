@@ -148,12 +148,14 @@ test('wardrobe pages keep the fitting-room preview, and free and paid pieces can
   assert.deepEqual(f.saved().layout.look,{coat:'cream',pose:'auto',body:'cloud-pajamas',eyes:null,head:'lavender-pin'});
   f.dom.window.close();
 });
-test('buying and reusing an item charges once, and cancel keeps ownership while discarding layout edits',async()=>{
+test('buying an item charges once, placing it again selects the placed copy, and cancel keeps ownership while discarding layout edits',async()=>{
   const f=setup();f.click('[data-action="room-open"]');f.click('[data-action="room-tab"][data-value="shop"]');
   f.preview('tulips');f.click('[data-action="room-buy"]');await tick();
   assert.equal(f.ui.balance(),2);assert.equal(f.saved().purchases.tulips.cost,1);
   f.preview('tulips');f.click('[data-action="room-place"]');
-  assert.equal(f.$('.room-stage').querySelectorAll('img[src*="svg"]').length,5);
+  assert.equal(f.$('.room-stage').querySelectorAll('img[src*="svg"]').length,4);
+  assert.equal(f.$('.placement-tools summary span').textContent,'살구빛 튤립');
+  assert.match(f.$('.room-status').textContent,/이미 방에 놓인 소품/);
   f.click('[data-action="room-close"]');assert.ok(f.$('.room-discard-prompt'));
   f.click('[data-action="room-discard"]');assert.equal(f.ui.isOpen(),false);
   assert.equal(f.saved().layout.items.filter(i=>i.itemId==='tulips').length,0);
@@ -185,14 +187,26 @@ test('continuing decoration restores expanded placement controls and the previou
   f.dom.window.close();
 });
 
+test('placing an already placed gift again keeps a single copy in the room',()=>{
+  const f=setup({count:1});f.click('[data-action="room-open"]');f.click('[data-action="room-tab"][data-value="shop"]');
+  f.preview('plant');f.click('[data-action="room-place"]');
+  assert.equal(f.$('.placement-tools summary span').textContent,'작은 화분');
+  f.preview('plant');f.click('[data-action="room-place"]');
+  f.click('[data-action="room-save"]');
+  assert.equal(f.saved().layout.items.filter(i=>i.itemId==='plant').length,1);
+  f.dom.window.close();
+});
 test('a full room keeps purchases in inventory and explains where the item went',async()=>{
-  const f=setup();f.click('[data-action="room-open"]');f.click('[data-action="room-save"]');
-  const state=f.saved(),template=state.layout.items[0];
-  state.layout.items=Array.from({length:24},(_,index)=>({...template,uid:'full-'+index}));
+  const f=setup({count:30});f.click('[data-action="room-open"]');f.click('[data-action="room-save"]');
+  const state=f.saved(),giftKinds=new Set(state.layout.items.map(item=>item.itemId));
+  const fillers=ROOM_ITEMS.filter(item=>!giftKinds.has(item.id)&&item.id!=='tulips').slice(0,24-state.layout.items.length);
+  for(const item of fillers)state.purchases[item.id]={cost:1,date:today()};
+  state.layout.items=[...state.layout.items,...fillers.map((item,index)=>({uid:'full-'+index,itemId:item.id,x:50,y:70,scale:1,rotation:0,flipped:false}))];
+  assert.equal(state.layout.items.length,24);
   f.w.localStorage.setItem(ROOM_KEY,JSON.stringify(state));f.ui.reload();
   f.click('[data-action="room-open"]');f.click('[data-action="room-tab"][data-value="shop"]');
   f.preview('tulips');f.click('[data-action="room-buy"]');await tick();
-  assert.equal(f.ui.balance(),2);
+  assert.equal(f.ui.balance(),8);
   assert.ok(f.saved().purchases.tulips);
   assert.equal(f.$('[data-action="room-place"]').disabled,true);
   assert.equal(f.$('.room-status').classList.contains('visually-hidden'),false);

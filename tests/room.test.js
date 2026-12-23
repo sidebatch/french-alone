@@ -56,16 +56,32 @@ test('new milestone gifts arrive once and removing a gift from the room does not
   assert.equal(grantRoomGifts(restored,days),false);
   assert.equal(restored.layout.items.length,0);assert.ok(ownedItems(restored,days).has('plant'));
 });
-test('purchased decorations can be reused without charging for copies and layouts keep changes',()=>{
+test('purchased decorations are placed once per kind and buying charges once, while layouts keep changes',()=>{
   const days=makeDays(2),state=freshRoom(days);buyRoomItem(state,days,'tulips');
   const layout=structuredClone(state.layout);
   layout.items.push(newPlacement('tulips','flower-one'),newPlacement('tulips','flower-two'));
   layout.wall='night';layout.floor='white';layout.lou={x:35,y:55,scale:.85,rotation:15,flipped:true};
   saveLayout(state,days,layout);
   const restored=reload(state,days);
-  assert.equal(restored.layout.items.filter(p=>p.itemId==='tulips').length,2);
+  assert.equal(restored.layout.items.filter(p=>p.itemId==='tulips').length,1);
+  assert.equal(restored.layout.items.find(p=>p.itemId==='tulips').uid,'flower-one');
   assert.deepEqual(restored.layout.lou,layout.lou);
   assert.equal(restored.layout.wall,'night');assert.equal(wallet(restored,days).spent,1);
+});
+test('layout loading keeps one placement per kind, first occurrence wins, and different kinds stay',()=>{
+  const layout=sanitizeLayout({items:[newPlacement('plant','a'),newPlacement('books','b'),newPlacement('plant','c'),newPlacement('rug','d'),newPlacement('books','e')]},new Set(['plant','books','rug']));
+  assert.deepEqual(layout.items.map(p=>p.uid),['a','b','d']);
+});
+test('gift granting does not place a second copy when the gift is already in the room',()=>{
+  const days=makeDays(1),state=freshRoom(days);
+  state.granted=[];state.layout.items=[newPlacement('plant','gift-plant')];
+  assert.equal(grantRoomGifts(state,days),true);
+  assert.equal(state.layout.items.filter(p=>p.itemId==='plant').length,1);
+  const manual=freshRoom(days);
+  manual.granted=[];manual.layout.items=[newPlacement('plant','item-manual')];
+  assert.equal(grantRoomGifts(manual,days),true);
+  assert.equal(manual.layout.items.filter(p=>p.itemId==='plant').length,1);
+  assert.deepEqual(manual.granted,['plant']);
 });
 test('saved arrangements and certificate history cannot contain unknown, unowned or future purchases',()=>{
   const days=makeDays(10),state=freshRoom(days),past=addDays(date,-2);
@@ -81,7 +97,9 @@ test('layout loading bounds positions and filters duplicates, oversized collecti
   const p=constrainPlacement('sofa',{x:-100,y:500,scale:99,rotation:500});
   assert.equal(p.scale,1.6);assert.equal(p.rotation,30);assert.ok(p.x>0&&p.y<100);
   const layout=sanitizeLayout({wall:'bad',items:[...Array.from({length:40},(_,i)=>newPlacement('plant','p-'+i)),newPlacement('sofa','not-owned')]},new Set(['plant']));
-  assert.equal(layout.items.length,MAX_ROOM_ITEMS);assert.equal(layout.wall,'sage');
+  assert.equal(layout.items.length,1);assert.equal(layout.wall,'sage');
+  const crowded=sanitizeLayout({items:ROOM_ITEMS.map((item,i)=>newPlacement(item.id,'m-'+i))},new Set(ROOM_ITEMS.map(item=>item.id)));
+  assert.equal(crowded.items.length,MAX_ROOM_ITEMS);
   const state=freshRoom(makeDays(7));state.purchases={tulips:{date,cost:-1},sofa:{date:'bad',cost:7},missing:{date,cost:0}};
   assert.deepEqual(reload(state,makeDays(7)).purchases,{});
   assert.equal(new Set(ROOM_ITEMS.map(i=>i.id)).size,ROOM_ITEMS.length);

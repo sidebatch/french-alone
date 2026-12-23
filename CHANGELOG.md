@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.30.0 — 2026-12-22
+
+- Place each owned room decoration once per kind, as the owner requested ("보유한대로 배치로하자"): placing an item that is already in the room now selects the placed copy instead of adding another, and the preview button reads "놓인 소품 보기" for placed items. Layout loading keeps only the first placement of each kind, so rooms saved with duplicates (e.g. three plants and six book stacks from two owned kinds) are cleaned down to one per kind on the next launch; this cleanup cannot be undone. Gift granting also skips items already present in the room, so a save whose granted list was lost no longer gains a duplicate gift placement.
+
 ## 1.29.0 — 2026-12-22
 
 - Fill the first-run empty states (interface pass 2): grammar category rows now carry a one-line description and their live item count so the library reads as a table of contents; the disabled "오늘 학습 인증" button explains that finishing one 3-question practice round today unlocks it; the vocabulary shows how expressions collect (heart saves, missed lesson phrases) until the first one is saved or missed; and an empty Lou's room explains the gift conditions (a day with 3+ practice questions, gifts on day 1, 3 and 7) with a clear path into the shop. Every note disappears as soon as real content exists, and no saved data or record rules changed.

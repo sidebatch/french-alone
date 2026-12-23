@@ -45,10 +45,10 @@ export function wallet(state, days, date = today()) {
   return {earned,spent,balance:Math.max(0,earned-spent)};
 }
 export function sanitizeLayout(raw, owned, clothes=new Set(starters)) {
-  const ids = new Set();
+  const ids = new Set(), kinds = new Set();
   const items = (Array.isArray(raw?.items)?raw.items:[]).filter(item=>{
-    if (!item || !owned.has(item.itemId) || typeof item.uid!=='string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(item.uid) || ids.has(item.uid)) return false;
-    ids.add(item.uid); return true;
+    if (!item || !owned.has(item.itemId) || typeof item.uid!=='string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(item.uid) || ids.has(item.uid) || kinds.has(item.itemId)) return false;
+    ids.add(item.uid); kinds.add(item.itemId); return true;
   }).slice(0,MAX_ROOM_ITEMS).map(item=>({uid:item.uid,itemId:item.itemId,...constrainPlacement(item.itemId,item)}));
   return {wall:WALLS.some(w=>w.id===raw?.wall)?raw.wall:'sage',floor:FLOORS.some(f=>f.id===raw?.floor)?raw.floor:'oak',
     lou:constrainPlacement('lou',raw?.lou),look:sanitizeLook(raw?.look,clothes),items};
@@ -77,7 +77,7 @@ export function grantRoomGifts(state, days, date = today()) {
   let changed=false;
   for(const id of giftIds(days,date)) if(!state.granted.includes(id)) {
     state.granted.push(id); changed=true;
-    if(state.layout.items.length<MAX_ROOM_ITEMS) {
+    if(state.layout.items.length<MAX_ROOM_ITEMS && !state.layout.items.some(p=>p.uid===`gift-${id}` || p.itemId===id)) {
       const item=newPlacement(id,`gift-${id}`);
       if(id==='rug')state.layout.items.unshift(item);else state.layout.items.push(item);
     }

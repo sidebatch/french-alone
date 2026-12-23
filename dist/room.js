@@ -70,7 +70,8 @@ export function createRoom({storage,getDays,icon,onChange=()=>{},onSaveError=()=
     const item=roomItem(previewId);if(!item)return '';
     const have=owned().has(item.id),remaining=Math.max(0,item.price-balance());
     const detail=have?'보유 중':item.gift?`학습 ${item.gift}일 선물`:`스탬프 ${item.price}개`;
-    const primary=have?`<button class="primary-button" data-action="room-place" ${draft.items.length>=MAX_ROOM_ITEMS?'disabled':''}>${draft.items.length>=MAX_ROOM_ITEMS?'방이 가득 찼어요':'방에 놓기'}</button>`
+    const placedItem=have?draft.items.find(entry=>entry.itemId===item.id):null;
+    const primary=have?`<button class="primary-button" data-action="room-place" ${!placedItem&&draft.items.length>=MAX_ROOM_ITEMS?'disabled':''}>${placedItem?'놓인 소품 보기':draft.items.length>=MAX_ROOM_ITEMS?'방이 가득 찼어요':'방에 놓기'}</button>`
       :item.gift?'':`<button class="primary-button" data-action="room-buy" ${remaining?'disabled':''}>${remaining?`${remaining}개 더 필요`:'구매하기'}</button>`;
     return `<section class="room-selection"><div class="selection-line"><div><small>${detail}</small><h3>${item.name}</h3></div><button class="icon-button" data-action="room-untry" aria-label="미리보기 닫기">${icon('close')}</button></div>
       <p>${item.description}</p><div class="room-preview-actions">${primary}${!have&&!item.gift?wishButton(item):''}</div></section>`;
@@ -202,6 +203,8 @@ export function createRoom({storage,getDays,icon,onChange=()=>{},onSaveError=()=
   }
   function placePreview() {
     if(!preview||!owned().has(preview.itemId))return false;
+    const existing=draft.items.find(item=>item.itemId===preview.itemId);
+    if(existing){selected=existing.uid;preview=null;previewId=null;render();status('이미 방에 놓인 소품이에요. 소품은 종류마다 하나씩만 놓을 수 있어요.');return true;}
     if(draft.items.length>=MAX_ROOM_ITEMS){status('한 방에는 24개까지 놓을 수 있어요. 소품을 보관함으로 옮겨 주세요.',true);return false;}
     const uid=`item-${Date.now()}-${Math.random().toString(36).slice(2,9)}`;
     const item={...preview,uid};
