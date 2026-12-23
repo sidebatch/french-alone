@@ -153,6 +153,11 @@
 #study-dialog .explanation-sheet>p { font-size:13px; line-height:1.7; margin:4px 0; }
 #study-dialog .explanation-sheet .answer-detail summary { color:#3e5f36; font-size:13px; }
 .practice-goal strong { display:block; font-size:12px; color:#456341; margin-bottom:2px; }
+.practice-goal .lou-guide { display:block; margin-top:4px; font-size:12px; font-weight:600; color:#5c7350; }
+/* Lou guides from the goal bubble while answering; once the answer is right
+   the celebration Lou in the success banner takes over, so the guide Lou
+   steps back (kept invisible, not removed, so the bubble never shifts). */
+.game-body.is-correct .practice-goal>.mascot { visibility:hidden; }
 #study-dialog .game-footer .why-button { background:#e7f0df; font-weight:700; color:#37563a; }
 #study-dialog .game-footer .footer-hint { min-width:44px; color:#4c6045; text-decoration:underline; text-underline-offset:3px; }
 #study-dialog .exercise-stage, #study-dialog .autosave-label { color:#53674c; }
@@ -217,26 +222,26 @@
   100% { transform:scale(1) }
 }
 
-/* Balance a short question within the real dialog height, including after the keyboard opens. */
+/* Keep a short question packed at the top: notes, prompt and answers follow
+   each other with fixed gaps instead of spreading over the dialog height. */
 #study-dialog[data-view="practice"] #dialog-content { container:study / size }
 @container study (min-height:560px) {
-  .game-body .practice-question { flex:1 0 auto; display:flex; flex-direction:column }
+  .game-body .practice-question { flex:0 1 auto; display:flex; flex-direction:column }
   .game-body .practice-question > * { flex-shrink:0 }
-  .game-body #question-notes { margin-block:auto; text-align:center }
+  .game-body #question-notes { text-align:center }
   .game-body .practice-goal { justify-content:center; text-align:left; gap:10px }
   .game-body .practice-goal > .mascot { width:clamp(56px,10cqh,88px); height:auto }
   .game-body .practice-goal p { padding:10px 14px; font-size:14px; text-wrap:balance; border-radius:18px 18px 18px 4px }
   .game-body .practice-goal strong { font-size:12px; margin-bottom:4px }
-  .game-body .question-copy { text-align:center; padding:16px 0 24px; margin-bottom:auto; text-wrap:balance }
+  .game-body .question-copy { text-align:center; padding:16px 0 10px; text-wrap:balance }
   .game-body .practice-prompt { font-size:clamp(23px,3.4cqh,29px); word-break:keep-all; overflow-wrap:anywhere }
   .game-body .practice-cue { font-size:clamp(26px,4cqh,34px); margin-top:12px }
-  .game-body .practice-question::after { content:""; margin-top:auto }
   /* Hints and retries use the same space reserved for the success banner. */
   .game-body:not(.is-correct) .practice-question:has(.short-options) .feedback-slot {
     display:flow-root; flex:0 1 74px
   }
   .game-body .answer-zone:has(.short-options) {
-    container:choices / size; flex:1 0 68px; max-height:220px;
+    container:choices / size; flex:0 1 68px; max-height:220px;
     display:grid; align-items:center;
   }
   .game-body .practice-options.short-options { grid-template-columns:repeat(3,minmax(0,1fr)) }

@@ -83,6 +83,25 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
     session.tiles=shuffle(active().tiles||[]);
   }
   const modeLabel=q=>session.supported?'카드로 연습':q.kind==='order'?'단어를 순서대로':q.kind==='choice'?'빈칸에 맞는 말':q.mode==='word'?'단어 쓰기':q.cue?'빈칸 채우기':'문장 쓰기';
+  // Lou's one-line guide in the goal bubble. Lines rotate by question type so
+  // the same sentence never repeats back to back, even in a run of one type.
+  const guideKind=q=>q.kind==='order'?'order':q.kind==='choice'?'choice':q.mode==='word'?'word':q.cue?'blank':'sentence';
+  const guideLines={
+    choice:['뜻을 보고 빈칸에 어울리는 말을 골라요.','선택지를 뜻과 하나씩 맞춰 봐요.'],
+    order:['카드를 눌러 문장을 순서대로 만들어요.','먼저 주어를 찾으면 순서가 쉬워져요.'],
+    word:['한 단어만 떠올려서 써 봐요.','소리 내어 말해 보고 그대로 써 봐요.'],
+    blank:['빈칸에 들어갈 말을 떠올려 써 봐요.','문장 전체를 읽으면 빈칸이 보여요.'],
+    sentence:['문장 전체를 천천히 써 봐요.','아는 단어부터 이어서 완성해요.'],
+    cards:['카드가 도와줘요. 순서대로 눌러 봐요.','카드를 하나씩 눌러 문장을 만들어요.']
+  };
+  function louGuide(q) {
+    if(session.supported)return guideLines.cards[0];
+    const kind=guideKind(q);
+    let streak=0;
+    for(let i=session.index-1;i>=0&&guideKind(session.deck[i])===kind;i--)streak++;
+    const lines=guideLines[kind];
+    return lines[streak%lines.length];
+  }
   function explanation(q) {
     const articles=grammarsForQuestion(q),links=articles.map(article=>'<button type="button" class="grammar-lookup" data-action="practice-grammar" data-grammar-target="'+article.id+'" aria-haspopup="dialog">'+icon('book')+escape(articles.length===1?'문법 보기':article.title)+icon('chevron')+'</button>').join('');
     if(!done()){
@@ -154,7 +173,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
     const rebuild=session.renderKey!==key;
     const scroll=content.querySelector('.dialog-body')?.scrollTop||0;
     if(rebuild) {
-      const goal='<div class="practice-goal">'+renderMascot('idle')+'<p id="practice-goal"><strong>이번에 연습할 표현</strong> '+escape(goalForQuestion(q.id))+'</p></div>';
+      const goal='<div class="practice-goal">'+renderMascot('idle')+'<p id="practice-goal"><strong>이번에 연습할 표현</strong> '+escape(goalForQuestion(q.id))+'<span class="lou-guide">'+escape(louGuide(q))+'</span></p></div>';
       const interaction=tileMode()?tilesHTML():q.kind==='choice'?choicesHTML(q):inputHTML(q);
       const glossary=q.glossary?'<p class="practice-glossary">'+escape(q.glossary).replace(/^새 단어: /,'')+'</p>':'';
       const context=q.context?'<p class="practice-context"><span>상황</span> '+escape(q.context)+'</p>':'';

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.31.0 — 2026-12-22
+
+- Tighten the practice screen (interface pass 3). The question block no longer spreads over the dialog height: the auto margins that pushed the goal notes to the middle and held the answers away from the prompt (and the invisible spacer after the question) are gone, so the prompt and the answer zone now follow each other with a fixed 14px gap at any screen height. The short-choice area no longer grows to fill leftover height, and the reserved feedback slot from 1.27.7 is unchanged, so showing right/wrong feedback still does not move the choices. Lou's bubble now carries a one-line guide that rotates by question type (choosing, ordering, one word, blank, full sentence, card support) and alternates within a run of the same type, so the same sentence never repeats back to back. Lou also appears only once at a time: the guide Lou in the goal bubble steps back (invisible, layout unchanged) while the celebration Lou is in the correct-answer banner.
+
 ## 1.30.0 — 2026-12-22
 
 - Place each owned room decoration once per kind, as the owner requested ("보유한대로 배치로하자"): placing an item that is already in the room now selects the placed copy instead of adding another, and the preview button reads "놓인 소품 보기" for placed items. Layout loading keeps only the first placement of each kind, so rooms saved with duplicates (e.g. three plants and six book stacks from two owned kinds) are cleaned down to one per kind on the next launch; this cleanup cannot be undone. Gift granting also skips items already present in the room, so a save whose granted list was lost no longer gains a duplicate gift placement.

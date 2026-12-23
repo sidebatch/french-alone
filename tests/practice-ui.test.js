@@ -658,6 +658,52 @@ test('home separates the daily goal from round length and counts only unanswered
   assert.deepEqual(f.errors,[]);
 });
 
+test('Lou guide lines rotate by question type and never repeat back to back',async()=>{
+  const f=await setup();f.click('[data-action="practice-light"]');
+  const guides=[];
+  guides.push(f.$('.lou-guide').textContent);
+  assert.equal(guides[0],'뜻을 보고 빈칸에 어울리는 말을 골라요.');
+  f.answer();
+  guides.push(f.$('.lou-guide').textContent);
+  assert.equal(guides[1],'빈칸에 들어갈 말을 떠올려 써 봐요.');
+  f.answer();
+  guides.push(f.$('.lou-guide').textContent);
+  assert.equal(new Set(guides).size,3,'a three-question round never shows the same guide twice');
+  f.answer();assert.equal(f.current(),undefined);
+  const g=await setup();g.course('want');
+  let previous='';
+  while(g.current()){
+    const guide=g.$('.lou-guide').textContent;
+    assert.ok(guide.length>0,g.current().id);
+    assert.notEqual(guide,previous,'guide must change between consecutive questions: '+g.current().id);
+    previous=guide;g.answer();
+  }
+  assert.deepEqual(f.errors,[]);assert.deepEqual(g.errors,[]);
+});
+
+test('Lou guide switches to the card line once tile support takes over',async()=>{
+  const f=await setup();f.course('want');f.answer();
+  assert.equal(f.current().id,'want-2');
+  f.type('dormi');f.type('dormi');
+  assert.ok(f.$('.tile-pool'),'two misses switch to tile support');
+  assert.equal(f.$('.lou-guide').textContent,'카드가 도와줘요. 순서대로 눌러 봐요.');
+  assert.deepEqual(f.errors,[]);
+});
+
+test('practice layout keeps fixed gaps and only one visible Lou after a correct answer',async()=>{
+  const css=await readFile(new URL('../dist/play.css',import.meta.url),'utf8');
+  assert.ok(!css.includes('margin-block:auto'),'question notes must not be pushed to the middle of the dialog');
+  assert.ok(!css.includes('.practice-question::after'),'no auto-margin spacer after the question');
+  assert.ok(!/question-copy \{[^}]*margin-bottom:auto/.test(css),'the prompt must not push the answers away with an auto margin');
+  assert.ok(css.includes('.game-body.is-correct .practice-goal>.mascot'),'the guide Lou steps back once the success Lou appears');
+  assert.ok(/\.game-body\.is-correct \.practice-goal>\.mascot \{ visibility:hidden; \}/.test(css));
+  assert.ok(css.includes('.lou-guide'),'guide line styling exists');
+  const f=await setup();f.click('[data-action="practice-light"]');f.choose('veux');
+  assert.ok(f.$('.game-body.is-correct'));
+  assert.ok(f.$('.answer-success .success-lou'),'the celebration Lou is the one left visible');
+  assert.deepEqual(f.errors,[]);
+});
+
 test('grammar hint protects the sentence and audio until the user explicitly reveals or solves the choice',async()=>{
   const f=await setup();
   f.click('[data-action="practice-light"]');f.choose('peux');
