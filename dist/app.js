@@ -15,7 +15,7 @@ import { createRecordStorage } from './record-storage.js';
 import { createRecordBackup } from './record-backup.js';
 import { browserAutoFile } from './record-autofile.js';
 
-const APP_VERSION = '1.33.0';
+const APP_VERSION = '1.34.0';
 const $ = selector => document.querySelector(selector);
 const icon = (name, cls='') => `<svg aria-hidden="true" class="${cls}"><use href="#i-${name}"/></svg>`;
 const escape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -101,6 +101,7 @@ function renderHome() {
   return '<div class="page-heading home-heading play-home-heading"><div><h1>루와, 가볍게 한 판.</h1></div><a class="home-streak" href="#progress">'+icon('flame')+streak(state)+'일</a></div>'+
     practice.renderLevelPicker()+'<div class="play-home-grid"><section class="hero play-home-hero" aria-label="오늘의 한 판">'+
     '<div class="today-line"><span class="stamp-label '+(stamp?'is-done':'')+'">'+icon(stamp?'check':'sun')+'오늘 목표 <b>'+Math.min(progress.questions,3)+'/3문제</b></span><span class="goal-steps" aria-hidden="true">'+goalSteps+'</span></div>'+
+    '<p class="home-sentences">내 문장 <b>'+practice.independentCount()+'개</b></p>'+
     '<div class="home-highlights"><div class="home-lesson-actions">'+
     '<div class="home-mission"><h2>'+mission+'</h2></div>'+
     playButtons+

@@ -11,6 +11,15 @@
 .goal-steps { display:flex; gap:4px; width:min(32%,106px); }
 .goal-steps i { flex:1; height:6px; border-radius:6px; background:#d4dfc7; }
 .goal-steps .filled { background:#426548; }
+.home-sentences{margin:10px 0 0;font-size:var(--fs-sub);color:#506349}.home-sentences b{font-size:var(--fs-lead);color:#2f5b3a}
+.meet-body{display:flex;flex-direction:column;padding:24px 28px 18px;overflow-y:auto;min-height:0}
+.meet-card{margin:auto 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.meet-eyebrow{font-size:var(--fs-caption);letter-spacing:1.2px;color:#879974;font-weight:700}
+.meet-card .practice-context{margin:0}
+.meet-full{font-family:Georgia,serif;font-size:clamp(26px,6vw,34px);line-height:1.5;color:#33502e;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+.meet-ko{font-size:var(--fs-lead);color:#5c6b52;margin:0;word-break:keep-all}
+.slot-mark{background:#e4efda;color:#52783e;border-radius:6px;padding:0 5px}
+@media(max-width:760px){.meet-body{padding:20px 20px 12px}}
 .lou-room{position:relative;height:256px;margin:4px auto 0;max-width:400px;isolation:isolate}.room-window{position:absolute;top:24px;right:35px;width:77px;height:101px;border:6px solid #f9f9ed;border-radius:38px 38px 9px 9px;background:linear-gradient(#dcece3,#edf4e6);box-shadow:0 3px 0 #ccd9bd}
 .room-window:before,.room-window:after{content:'';position:absolute;background:#f9f9ed;z-index:1}.room-window:before{height:6px;top:50%;left:0;right:0}.room-window:after{width:6px;left:calc(50% - 3px);top:0;bottom:0}.room-window i{width:24px;height:24px;border-radius:50%;background:#eacb85;position:absolute;top:16px;right:7px}
 .room-floor{position:absolute;bottom:12px;left:3%;width:94%;height:58px;background:#dde7cc;border-radius:50%;z-index:-1}.room-rug{position:absolute;bottom:16px;left:17%;width:66%;height:48px;border:3px solid #d8c9a7;border-radius:50%;background:repeating-linear-gradient(0deg,#e7dcbf,#e7dcbf 7px,#ddd1af 7px,#ddd1af 9px);opacity:0;transform:scale(.8);transition:opacity .3s,transform .3s}.has-rug .room-rug{opacity:1;transform:scale(1)}

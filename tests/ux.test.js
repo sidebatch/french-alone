@@ -102,8 +102,10 @@ test('detail dialog, sound setting and focused typing errors are usable',async()
   f.click('#study-dialog [data-action="close"]');
   f.nav('home');
   f.click('.hero [data-action="practice-light"]');
+  f.click('[data-action="practice-meet-start"]');
   f.click('[data-action="practice-choice"][data-value="veux"]');
   f.click('[data-action="practice-next"]');
+  f.click('[data-action="practice-meet-start"]');
   const field=f.$('#practice-input');assert.ok(field);
   field.focus();
   assert.ok(f.$('#study-dialog').classList.contains('typing-focused'));

@@ -121,11 +121,20 @@ async function setup(initialPractice,initialDrafts,initialGrammar) {
   const errors=[];dom.window.addEventListener('error',event=>errors.push(event.error));
   await import(`../dist/app.js?practice-test=${++fixtureNumber}`);
   const $=selector=>document.querySelector(selector);
-  const click=selector=>{const button=typeof selector==='string'?$(selector):selector;assert.ok(button,`Missing ${selector}`);assert.ok(!button.disabled,`Disabled ${selector}`);button.click();};
-  const type=value=>{const input=$('#practice-input');assert.ok(input);input.value=value;input.dispatchEvent(new dom.window.Event('input',{bubbles:true}));$('#practice-form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true}));};
-  const choose=value=>click([...document.querySelectorAll('[data-action="practice-choice"]')].find(b=>b.dataset.value===value));
-  const pick=value=>click([...document.querySelectorAll('.tile-pool [data-action="practice-pick"]')].find(b=>b.textContent===value&&!b.disabled));
-  const current=()=>questionById($('.practice-body[data-practice-question]')?.dataset.practiceQuestion);
+  const click=selector=>{
+    // While a meeting card is up it is the only thing on screen, so any
+    // other tap first goes through it, exactly as a learner's would.
+    const meet=$('[data-action="practice-meet-start"]');
+    if(meet){const target=typeof selector==='string'?$(selector):selector;if(target!==meet)meet.click();}
+    const button=typeof selector==='string'?$(selector):selector;assert.ok(button,`Missing ${selector}`);assert.ok(!button.disabled,`Disabled ${selector}`);button.click();
+  };
+  // A first-seen sentence opens with a meeting card; the learner taps
+  // through it before the question, so the drivers do the same.
+  const meetStart=()=>{const button=$('[data-action="practice-meet-start"]');if(button)button.click();};
+  const type=value=>{meetStart();const input=$('#practice-input');assert.ok(input);input.value=value;input.dispatchEvent(new dom.window.Event('input',{bubbles:true}));$('#practice-form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true}));};
+  const choose=value=>{meetStart();click([...document.querySelectorAll('[data-action="practice-choice"]')].find(b=>b.dataset.value===value));};
+  const pick=value=>{meetStart();click([...document.querySelectorAll('.tile-pool [data-action="practice-pick"]')].find(b=>b.textContent===value&&!b.disabled));};
+  const current=()=>{meetStart();return questionById($('.practice-body[data-practice-question]')?.dataset.practiceQuestion);};
   const answer=(beforeNext=()=>{})=>{const q=current();assert.ok(q);if($('#practice-input'))type($('textarea#practice-input')?q.full:q.answer);else if($('[data-action="practice-choice"]'))choose(q.answer);else {(q.kind==='order'?q.tiles:supportTiles(q).tiles).forEach(pick);click('[data-action="practice-check"]');}assert.ok($('[data-action="practice-next"]'));beforeNext(q);click('[data-action="practice-next"]');};
   const nav=route=>{dom.window.history.replaceState({},'','#'+route);dom.window.dispatchEvent(new dom.window.HashChangeEvent('hashchange'));};
   const course=id=>{nav('lessons');const level=practicePacks.find(p=>p.id===id).level;click('[data-action="practice-level"][data-value="'+level+'"]');click('.practice-pack[data-id="'+id+'"]');};
@@ -183,6 +192,7 @@ test('follow-up rounds resume exact input and retry errors without changing basi
 
 test('short rounds retain the input, resume assisted tiles and retry only the difficult question',async()=>{
   const f=await setup();f.click('[data-action="practice-light"]');f.answer();
+  f.click('[data-action="practice-meet-start"]');
   const input=f.$('#practice-input');f.type('veu');assert.equal(f.$('#practice-input'),input);
   assert.equal(f.$('.game-body #practice-feedback').hidden,false);
   assert.equal(f.$('.game-footer #word-feedback'),null);
@@ -244,9 +254,11 @@ test('promoted review formats and revealed answers remain honest after a quick-r
 
 test('level switching keeps both short-round drafts and resumes the chosen level after reload',async()=>{
   const f=await setup();f.click('[data-action="practice-light"]');f.answer();
+  f.click('[data-action="practice-meet-start"]');
   f.$('#practice-input').value='ve';f.$('#practice-input').dispatchEvent(new f.dom.window.Event('input',{bubbles:true}));f.click('#study-dialog [data-action="close"]');
   f.click('[data-action="practice-level"][data-value="intermediate"]');assert.equal(f.$('[data-action="practice-resume"]'),null);
   f.click('[data-action="practice-light"]');assert.equal(f.current().id,'past-events-1');f.answer();
+  f.click('[data-action="practice-meet-start"]');
   f.$('#practice-input').value='v';f.$('#practice-input').dispatchEvent(new f.dom.window.Event('input',{bubbles:true}));f.click('#study-dialog [data-action="close"]');
   f.click('[data-action="practice-level"][data-value="beginner"]');f.click('[data-action="practice-resume"]');assert.equal(f.$('#practice-input').value,'ve');f.click('#study-dialog [data-action="close"]');
   f.click('[data-action="practice-level"][data-value="intermediate"]');
@@ -278,6 +290,7 @@ test('intermediate mistakes retry as typing and retain the chosen level',async()
 
 test('accent keys insert at the cursor, preserve the draft and do not spend a hint',async()=>{
   const f=await setup();f.course('want');f.answer();
+  f.click('[data-action="practice-meet-start"]');
   assert.equal(f.$('[form="practice-form"]').disabled,true);
   const input=f.$('#practice-input');input.value='caf';input.dispatchEvent(new f.dom.window.Event('input',{bubbles:true}));input.setSelectionRange(3,3);
   f.click('[data-action="practice-accents"]');assert.equal(f.$('#accent-keys').hidden,false);
@@ -288,6 +301,7 @@ test('accent keys insert at the cursor, preserve the draft and do not spend a hi
 });
 test('IME composition cannot accidentally grade an unfinished answer',async()=>{
   const f=await setup();f.course('want');f.answer();
+  f.click('[data-action="practice-meet-start"]');
   f.$('#practice-input').dispatchEvent(new f.dom.window.Event('compositionstart',{bubbles:true}));f.type('veux');
   assert.equal(f.$('[data-action="practice-next"]'),null);assert.equal(f.$('.answer-attempt'),null);
   f.$('#practice-input').dispatchEvent(new f.dom.window.Event('compositionend',{bubbles:true}));f.type('veux');assert.ok(f.$('[data-action="practice-next"]'));
@@ -682,12 +696,15 @@ test('home play button shows goal completion with an extra-round path and resets
 test('Lou guide lines rotate by question type and never repeat back to back',async()=>{
   const f=await setup();f.click('[data-action="practice-light"]');
   const guides=[];
+  f.click('[data-action="practice-meet-start"]');
   guides.push(f.$('.lou-guide').textContent);
   assert.equal(guides[0],'뜻을 보고 빈칸에 어울리는 말을 골라요.');
   f.answer();
+  f.click('[data-action="practice-meet-start"]');
   guides.push(f.$('.lou-guide').textContent);
   assert.equal(guides[1],'빈칸에 들어갈 말을 떠올려 써 봐요.');
   f.answer();
+  // want-3 asks for the same sentence as want-1, so it is not met twice.
   guides.push(f.$('.lou-guide').textContent);
   assert.equal(new Set(guides).size,3,'a three-question round never shows the same guide twice');
   f.answer();assert.equal(f.current(),undefined);
@@ -753,5 +770,88 @@ test('grammar hint protects the sentence and audio until the user explicitly rev
   f.click('[data-action="practice-close"]');
   assert.equal(f.$('.stamp-label').textContent,'오늘 목표 3/3문제');
   assert.doesNotMatch(f.$('.home-lesson-actions').textContent,/자동 저장/);
+  assert.deepEqual(f.errors,[]);
+});
+
+test('a first-seen sentence is met before it is tested, and the meeting is exposure only',async()=>{
+  const f=await setup();
+  f.click('[data-action="practice-light"]');
+  const meet=f.$('[data-practice-meet]');
+  assert.ok(meet,'the round opens with a meeting card, not the question');
+  assert.equal(meet.dataset.practiceMeet,'want-1');
+  assert.equal(f.$('#practice-input'),null);
+  assert.equal(f.$('[data-action="practice-choice"]'),null);
+  const q=questionById('want-1');
+  assert.equal(f.$('.meet-full').textContent,q.full);
+  assert.equal(f.$('.meet-ko').textContent,q.ko);
+  assert.ok(f.$('[data-action="practice-sound"]'),'the meeting card offers the sentence sound');
+  assert.equal(f.$('.meet-full .slot-mark').textContent,q.answer,'the word that will fill the blank is highlighted as the slot');
+  f.click('[data-action="practice-meet-start"]');
+  assert.equal(f.$('[data-practice-meet]'),null);
+  assert.equal(f.current().id,'want-1');
+  f.answer();while(f.current())f.answer();
+  const run=f.saved().runs.at(-1);
+  assert.equal(run.correct,3);
+  assert.equal(run.independent,2,'meeting first does not consume the hint or the independent credit');
+  assert.deepEqual(f.errors,[]);
+});
+
+test('meetings are skipped when resuming and never appear in recall rounds',async()=>{
+  const f=await setup();
+  f.click('[data-action="practice-light"]');
+  assert.ok(f.$('[data-practice-meet]'));
+  f.click('[data-action="practice-meet-start"]');
+  f.choose('veux');
+  f.click('[data-action="practice-next"]');
+  assert.ok(f.$('[data-practice-meet]'),'the next first-seen sentence also opens with a meeting');
+  f.click('#study-dialog [data-action="close"]');
+  const drafts=JSON.parse(f.dom.window.localStorage.getItem(PRACTICE_DRAFT_KEY));
+  const restored=await setup(f.saved(),drafts);
+  restored.click('[data-action="practice-resume"]');
+  assert.equal(restored.$('[data-practice-meet]'),null,'resuming goes straight back to the question');
+  assert.equal(restored.current().id,'want-2');
+  while(restored.current())restored.answer();
+  const initial=freshPractice(),pack=practicePacks[0];
+  recordPractice(initial,pack.questions.map(q=>({id:q.id,correct:true,independent:false})),{packId:pack.id,date:addDays(today(),-1)});
+  const g=await setup(initial);g.nav('lessons');g.click('[data-action="practice-due"]');
+  assert.equal(g.$('[data-practice-meet]'),null,'review rounds open on the question, not a meeting');
+  assert.ok(g.$('#practice-input'));
+  assert.deepEqual(f.errors,[]);assert.deepEqual(restored.errors,[]);assert.deepEqual(g.errors,[]);
+});
+
+test('the checked explanation highlights the word that filled the blank',async()=>{
+  const f=await setup();
+  f.click('[data-action="practice-light"]');
+  f.click('[data-action="practice-meet-start"]');
+  f.choose('veux');
+  f.click('[data-action="practice-why"]');
+  const q=questionById('want-1');
+  assert.equal(f.$('#practice-explanation .slot-mark').textContent,q.answer);
+  assert.equal(f.$('#practice-explanation b').textContent,q.full,'the sentence still reads whole around the highlight');
+  f.click('[data-action="practice-next"]');
+  const q2=f.current();
+  assert.equal(q2.id,'want-2');
+  f.type(q2.answer);
+  f.click('[data-action="practice-why"]');
+  assert.equal(f.$('#practice-explanation .slot-mark').textContent,q2.answer);
+  f.click('[data-action="practice-next"]');
+  const q3=f.current();
+  f.type(q3.full);
+  f.click('[data-action="practice-why"]');
+  assert.equal(f.$('#practice-explanation .slot-mark'),null,'a whole-sentence question has no single slot to highlight');
+  assert.deepEqual(f.errors,[]);
+});
+
+test('home leads with the learner own sentence count',async()=>{
+  const f=await setup();
+  assert.equal(f.$('.home-sentences').textContent,'내 문장 0개');
+  f.click('[data-action="practice-light"]');
+  while(f.current())f.answer();
+  f.click('[data-action="practice-close"]');
+  const home=f.$('.home-sentences').textContent,count=Number(home.match(/\d+/)[0]);
+  assert.ok(count>0,'finishing a round on your own grows the home sentence count');
+  f.nav('progress');
+  const stat=[...document.querySelectorAll('.practice-stat-row span')].map(s=>s.textContent).join(' ');
+  assert.ok(stat.includes(count+'혼자 쓴 문장'),'the home count is the records count, not a second metric');
   assert.deepEqual(f.errors,[]);
 });

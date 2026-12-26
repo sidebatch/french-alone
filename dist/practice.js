@@ -73,7 +73,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
     if(state.level!==deck[0].level){state.level=deck[0].level;libraryUnit='all';save();}
     openDialog();
     session={packId:id,title:titleFor(id),deck,index:paused?.index||0,results:paused?.results.map(r=>({...r}))||[],continued:paused?.continued||continued,summary:null,
-      runId:paused?.runId||('run-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),renderKey:null,explain:false};
+      runId:paused?.runId||('run-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),renderKey:null,explain:false,meet:false,metFulls:new Set()};
     if(paused){Object.assign(session,paused.current);session.selected=[...paused.current.selected];session.tiles=[...paused.current.tiles];}
     else prepare();
     render();
@@ -81,6 +81,14 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
   function prepare() {
     Object.assign(session,{draft:'',focus:null,selected:[],hints:0,hadError:false,status:'idle',message:'',choice:null,accentOpen:false,supported:false,errors:0,explain:false,composing:false,renderKey:null});
     session.tiles=shuffle(active().tiles||[]);
+    // Sentence-first pass 1: a sentence the learner has never met is met
+    // before it is tested. Recall rounds (review, retry, applications) and
+    // resumed drafts skip the meeting, and a sentence already met earlier in
+    // this same round is not met twice. Meeting is exposure only: it never
+    // touches hints, grading or the card schedule.
+    const q=active();
+    session.meet=Boolean(q&&!isRecallRound(session.packId)&&!state.cards[q.id]&&!session.metFulls.has(normalizeAnswer(q.full)));
+    if(session.meet)session.metFulls.add(normalizeAnswer(q.full));
   }
   const modeLabel=q=>session.supported?'카드로 연습':q.kind==='order'?'단어를 순서대로':q.kind==='choice'?'빈칸에 맞는 말':q.mode==='word'?'단어 쓰기':q.cue?'빈칸 채우기':'문장 쓰기';
   // Lou's one-line guide in the goal bubble. Lines rotate by question type so
@@ -102,6 +110,38 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
     const lines=guideLines[kind];
     return lines[streak%lines.length];
   }
+  // The slot is the blank's answer inside the completed sentence. Locate it
+  // only when it appears exactly once, so variants (negations, repeats) never
+  // highlight the wrong word; otherwise the sentence is shown plain.
+  function slotSegments(q) {
+    if(!q.cue||!q.answer)return null;
+    const at=q.full.indexOf(q.answer);
+    if(at<0||q.full.indexOf(q.answer,at+1)>=0)return null;
+    return {before:q.full.slice(0,at),slot:q.answer,after:q.full.slice(at+q.answer.length)};
+  }
+  function highlightedFull(q) {
+    const seg=slotSegments(q);
+    if(!seg)return escape(q.full);
+    return escape(seg.before)+'<mark class="slot-mark">'+escape(seg.slot)+'</mark>'+escape(seg.after);
+  }
+  function renderMeet() {
+    const q=active();
+    content.innerHTML=dialogHeader(session.title,1,(session.index+1)+' / '+session.deck.length,!saveFailed)+
+      `<div class="dialog-body practice-body meet-body" data-practice-meet="${q.id}">
+        <div class="meet-card">
+          <span class="meet-eyebrow">새 문장 만나기</span>
+          ${q.context?'<p class="practice-context"><span>상황</span> '+escape(q.context)+'</p>':''}
+          <p class="meet-full" lang="fr">${highlightedFull(q)}</p>
+          <p class="meet-ko">${escape(q.ko)}</p>
+          <button class="sound-button" data-action="practice-sound">${icon('sound')}듣기</button>
+        </div>
+      </div>
+      <div class="dialog-footer practice-footer game-footer"><div class="footer-action"><button class="primary-button" data-action="practice-meet-start">문장 만들기 시작${icon('arrow')}</button></div></div>`;
+    const track=content.querySelector('.dialog-progress');
+    if(track){const percent=session.index/session.deck.length*100;track.setAttribute('aria-valuenow',Math.round(percent));track.firstElementChild.style.width=percent+'%';}
+    focusDialog();
+    stash();
+  }
   function explanation(q) {
     const articles=grammarsForQuestion(q),links=articles.map(article=>'<button type="button" class="grammar-lookup" data-action="practice-grammar" data-grammar-target="'+article.id+'" aria-haspopup="dialog">'+icon('book')+escape(articles.length===1?'문법 보기':article.title)+icon('chevron')+'</button>').join('');
     if(!done()){
@@ -115,7 +155,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
     const link=isApplication(session.packId)&&state.applications.find(item=>item.to===q.id);
     const source=link&&questionById(link.from);
     const comparison=source?'<div class="apply-source"><strong>지난 문제</strong> '+escape(source.ko)+'<br><span lang="fr">'+escape(source.full)+'</span></div>':'';
-    return '<b lang="fr">'+escape(q.full)+'</b><p>'+renderGrammarText(q.note,escape)+'</p>'+comparison+'<details class="answer-detail"><summary>조금 더 알아보기</summary>'+renderMiniLesson(q.id,escape)+links+'</details>';
+    return '<b lang="fr">'+highlightedFull(q)+'</b><p>'+renderGrammarText(q.note,escape)+'</p>'+comparison+'<details class="answer-detail"><summary>조금 더 알아보기</summary>'+renderMiniLesson(q.id,escape)+links+'</details>';
   }
   function tilesHTML() {
     const q=active(),finished=done();
@@ -169,6 +209,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
   function render({tilesChanged=false,focusAction=null,focusIndex=null,checked=false}={}) {
     if(!session)return;
     if(session.summary)return renderResult();
+    if(session.meet)return renderMeet();
     const q=active(),finished=done(),key=q.id+':'+(session.supported?'support':q.kind);
     const rebuild=session.renderKey!==key;
     const scroll=content.querySelector('.dialog-body')?.scrollTop||0;
@@ -384,6 +425,7 @@ export function createPractice({ storage, content, dialogHeader, openDialog, clo
     if(!session||session.summary)return;
     const finished=done();
     switch(action) {
+      case 'practice-meet-start':session.meet=false;render();break;
       case 'practice-choice':if(!finished){session.choice=button.dataset.value;check();}break;
       case 'practice-pick':
         if(!finished&&!session.selected.includes(Number(button.dataset.index))){session.selected.push(Number(button.dataset.index));session.justPlaced=session.selected.length-1;render({tilesChanged:true,focusAction:'practice-unpick',focusIndex:session.justPlaced});}break;
